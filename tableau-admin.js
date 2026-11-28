@@ -800,8 +800,9 @@ const sectionsAdmin = [
     "sectionCaisseAdmin",
     "sectionHistoriqueAdmin",
     "sectionEcheancesAdmin",
-    "sectionRapportsAdmin" ,
-    "sectionQuestionsVisiteurs"
+      "sectionRapportsAdmin",
+    "sectionQuestionsVisiteurs",
+    "sectionParametresAdmin"
 ];
 
 // Cacher toutes les sections au démarrage
@@ -4780,4 +4781,37 @@ if (btnExporterOperations) {
 
     });
 
+}
+// ==================================
+// PARAMETRES DES FRAIS - ADMIN
+// ==================================
+
+async function chargerParametresAdmin() {
+
+    const { data, error } = await supabaseClient
+        .from("parametres")
+        .select("*")
+        .eq("id", 1)
+        .single();
+
+    if (error) {
+        document.getElementById("messageParametres").textContent =
+            "Erreur : " + error.message;
+        return;
+    }
+
+    document.getElementById("fraisInscription").value =
+        data.frais_inscription;
+
+    document.getElementById("fraisRetrait").value =
+        data.frais_retrait;
+
+    document.getElementById("fraisCredit").value =
+        data.frais_credit;
+
+    document.getElementById("fraisTenueCompte").value =
+        data.frais_tenue_compte;
+
+    document.getElementById("fraisTransfert").value =
+        data.frais_transfert;
 }

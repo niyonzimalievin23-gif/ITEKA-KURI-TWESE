@@ -822,7 +822,9 @@ boutonsNavigationAdmin.forEach(function(bouton) {
         });
 
         document.getElementById(sectionChoisie).style.display = "block";
-
+if (sectionChoisie === "sectionParametresAdmin") {
+    chargerParametresAdmin();
+}
         boutonsNavigationAdmin.forEach(function(b) {
             b.classList.remove("actif");
         });

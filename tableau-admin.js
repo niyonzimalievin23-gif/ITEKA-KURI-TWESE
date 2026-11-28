@@ -4828,7 +4828,7 @@ const btnEnregistrerParametres = document.getElementById(
 if (btnEnregistrerParametres) {
 
     btnEnregistrerParametres.addEventListener("click", async function() {
-
+alert("Bouton Enregistrer fonctionne !");
         const fraisInscription = Number(
             document.getElementById("fraisInscription").value
         );

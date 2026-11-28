@@ -4817,3 +4817,71 @@ async function chargerParametresAdmin() {
     document.getElementById("fraisTransfert").value =
         data.frais_transfert;
 }
+// ==================================
+// ENREGISTREMENT DES PARAMETRES
+// ==================================
+
+const btnEnregistrerParametres = document.getElementById(
+    "btnEnregistrerParametres"
+);
+
+if (btnEnregistrerParametres) {
+
+    btnEnregistrerParametres.addEventListener("click", async function() {
+
+        const fraisInscription = Number(
+            document.getElementById("fraisInscription").value
+        );
+
+        const fraisRetrait = Number(
+            document.getElementById("fraisRetrait").value
+        );
+
+        const fraisCredit = Number(
+            document.getElementById("fraisCredit").value
+        );
+
+        const fraisTenueCompte = Number(
+            document.getElementById("fraisTenueCompte").value
+        );
+
+        const fraisTransfert = Number(
+            document.getElementById("fraisTransfert").value
+        );
+
+        const message = document.getElementById("messageParametres");
+
+        const frais = [
+            fraisInscription,
+            fraisRetrait,
+            fraisCredit,
+            fraisTenueCompte,
+            fraisTransfert
+        ];
+
+        if (frais.some(montant => !Number.isFinite(montant) || montant < 0)) {
+            message.textContent = "Veuillez entrer des montants valides.";
+            return;
+        }
+
+        const { error } = await supabaseClient
+            .from("parametres")
+            .update({
+                frais_inscription: fraisInscription,
+                frais_retrait: fraisRetrait,
+                frais_credit: fraisCredit,
+                frais_tenue_compte: fraisTenueCompte,
+                frais_transfert: fraisTransfert,
+                date_modification: new Date().toISOString()
+            })
+            .eq("id", 1);
+
+        if (error) {
+            message.textContent = "Erreur : " + error.message;
+            return;
+        }
+
+        message.textContent = "Paramètres enregistrés avec succès.";
+    });
+
+}

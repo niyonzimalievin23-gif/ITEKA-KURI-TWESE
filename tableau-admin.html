@@ -90,6 +90,9 @@
 <button type="button" data-section="sectionQuestionsVisiteurs">
     Questions des visiteurs
 </button>
+		<button type="button" data-section="sectionParametresAdmin">
+    Paramètres
+</button>
     </nav>
 
 
@@ -414,7 +417,33 @@
     <div id="listeQuestionsVisiteurs"></div>
 
 </section>
+<!-- PARAMETRES ADMIN -->
+<section id="sectionParametresAdmin" style="display:none;">
 
+    <h3>Paramètres des Frais</h3>
+
+    <label>Frais d'inscription (BIF)</label>
+    <input type="number" id="fraisInscription" min="0">
+
+    <label>Frais de retrait (BIF)</label>
+    <input type="number" id="fraisRetrait" min="0">
+
+    <label>Frais de demande de crédit (BIF)</label>
+    <input type="number" id="fraisCredit" min="0">
+
+    <label>Frais de tenue de compte mensuel (BIF)</label>
+    <input type="number" id="fraisTenueCompte" min="0">
+
+    <label>Frais de transfert (BIF)</label>
+    <input type="number" id="fraisTransfert" min="0">
+
+    <button type="button" id="btnEnregistrerParametres">
+        Enregistrer les paramètres
+    </button>
+
+    <div id="messageParametres"></div>
+
+</section>
 </main>
 
 

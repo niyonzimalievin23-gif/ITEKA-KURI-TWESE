@@ -280,9 +280,10 @@ async function chargerClientsEpargne() {
 
 chargerClientsEpargne();
 
- // ======================================
- // ENREGISTRER UNE OPERATION EPARGNE
- // ======================================
+ 
+// ======================================
+// ENREGISTRER UNE OPERATION EPARGNE
+// ======================================
 
 document.getElementById("btnEnregistrerEpargne")
 .addEventListener("click", async function() {
@@ -298,6 +299,11 @@ document.getElementById("btnEnregistrerEpargne")
         return;
     }
 
+    if (!["DEPOT", "RETRAIT"].includes(typeOperation)) {
+        alert("Type d'opération invalide.");
+        return;
+    }
+
     const { data: userData, error: userError } =
         await supabaseClient.auth.getUser();
 
@@ -306,65 +312,46 @@ document.getElementById("btnEnregistrerEpargne")
         return;
     }
 
-    const { data: agent, error: agentError } = await supabaseClient
-        .from("agents")
-        .select("id")
-        .eq("auth_user_id", userData.user.id)
-        .eq("actif", true)
-        .maybeSingle();
-
-    if (agentError || !agent) {
-        alert("Profil Agent introuvable.");
-        return;
-    }
-
-    // Vérifier le solde avant un retrait
-    if (typeOperation === "RETRAIT") {
-
-        const { data: operations, error: soldeError } = await supabaseClient
-            .from("epargnes")
-            .select("type_operation, montant")
-            .eq("agent_id", agent.id)
-            .eq("client_id", clientId);
-
-        if (soldeError) {
-            alert("Erreur de vérification du solde : " + soldeError.message);
-            return;
+    // Appeler la fonction sécurisée de Supabase
+    const { data: resultat, error } = await supabaseClient.rpc(
+        "effectuer_operation_epargne",
+        {
+            p_client_id: clientId,
+            p_type_operation: typeOperation,
+            p_montant: montant,
+            p_date_operation: dateOperation,
+            p_observation: observation || null
         }
-
-        let solde = 0;
-
-        (operations || []).forEach(function(operation) {
- if (operation.type_operation === "DEPOT") {
-                solde += Number(operation.montant);
-       } else if (operation.type_operation === "RETRAIT") {
-                solde -= Number(operation.montant);
-            }
-        });
-
-        if (montant > solde) {
-            alert("Solde insuffisant ! Solde disponible : " + solde + " BIF");
-            return;
-        }
-    }
-
-    const { error } = await supabaseClient
-        .from("epargnes")
-        .insert({
-            agent_id: agent.id,
-            client_id: clientId,
-            type_operation: typeOperation,
-            montant: montant,
-            date_operation: dateOperation,
-            observation: observation
-        });
+    );
 
     if (error) {
         alert("Erreur : " + error.message);
         return;
     }
 
-    alert("Opération enregistrée avec succès !");
+    if (!resultat || !resultat.success) {
+        alert("L'opération n'a pas pu être enregistrée.");
+        return;
+    }
+
+    if (Number(resultat.frais_coupe) > 0) {
+
+        alert(
+            "Opération enregistrée avec succès !\n\n" +
+            "Frais d'inscription prélevés : " +
+            resultat.frais_coupe + " BIF\n" +
+            "Nouveau solde : " +
+            resultat.solde + " BIF"
+        );
+
+    } else {
+
+        alert(
+            "Opération enregistrée avec succès !\n\n" +
+            "Solde disponible : " +
+            resultat.solde + " BIF"
+        );
+    }
 
     document.getElementById("montantEpargne").value = "";
     document.getElementById("dateEpargne").value = "";
@@ -373,6 +360,7 @@ document.getElementById("btnEnregistrerEpargne")
     document.getElementById("clientEpargne").value = "";
 
 });
+
 // ======================================
 // AFFICHER HISTORIQUE DES EPARGNES
 // ======================================

@@ -2207,6 +2207,15 @@ if (!Number.isFinite(tauxAmende) || tauxAmende < 0 || tauxAmende > 100) {
     message.textContent = "Veuillez entrer un taux d'amende valide (0 à 100).";
     return;
 }
+		if (
+    !Number.isFinite(tauxInteretRetard) ||
+    tauxInteretRetard < 0 ||
+    tauxInteretRetard > 100
+) {
+    message.textContent =
+        "Veuillez entrer un taux d'intérêt de retard valide (0 à 100).";
+    return;
+}
 if (!Number.isInteger(jourEcheance) || jourEcheance < 1 || jourEcheance > 31) {
     message.textContent = "Veuillez entrer un jour d'échéance valide (1 à 31).";
     return;

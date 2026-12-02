@@ -2157,6 +2157,8 @@ async function chargerParametresAdmin() {
 
 document.getElementById("tauxAmende").value =
     data.taux_amende;
+	document.getElementById("tauxInteretRetard").value =
+    data.taux_interet_retard;
 	document.getElementById("jourEcheance").value =
     data.jour_echeance;
 }

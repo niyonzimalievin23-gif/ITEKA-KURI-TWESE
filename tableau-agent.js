@@ -711,9 +711,12 @@ document.getElementById("creditRemboursement")
 .addEventListener("change", async function() {
 
     const creditId = this.value;
-    const zone = document.getElementById(
-        "detailsDetteRemboursement"
-    );
+  const zone = document.getElementById("detailsDetteRemboursement");
+
+if (!zone) {
+    alert("Erreur : detailsDetteRemboursement introuvable !");
+    return;
+}
 
     zone.innerHTML = "";
 

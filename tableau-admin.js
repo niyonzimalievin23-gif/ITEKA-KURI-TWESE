@@ -2228,6 +2228,7 @@ if (!Number.isInteger(jourEcheance) || jourEcheance < 1 || jourEcheance > 31) {
                 frais_tenue_compte: fraisTenueCompte,
                frais_transfert: fraisTransfert,
 taux_amende: tauxAmende,
+jour_echeance: jourEcheance,				
 date_modification: new Date().toISOString()
             })
             .eq("id", 1);

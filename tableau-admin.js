@@ -2189,7 +2189,9 @@ alert("Bouton Enregistrer fonctionne !");
         const fraisTransfert = Number(
             document.getElementById("fraisTransfert").value
         );
-
+const tauxAmende = Number(
+    document.getElementById("tauxAmende").value
+);
         const message = document.getElementById("messageParametres");
 
         const frais = [

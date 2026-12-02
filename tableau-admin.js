@@ -2152,8 +2152,11 @@ async function chargerParametresAdmin() {
     document.getElementById("fraisTenueCompte").value =
         data.frais_tenue_compte;
 
-    document.getElementById("fraisTransfert").value =
-        data.frais_transfert;
+   document.getElementById("fraisTransfert").value =
+    data.frais_transfert;
+
+document.getElementById("tauxAmende").value =
+    data.taux_amende;
 }
 // ==================================
 // ENREGISTREMENT DES PARAMETRES

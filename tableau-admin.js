@@ -2193,7 +2193,10 @@ const tauxAmende = Number(
     document.getElementById("tauxAmende").value
 );
         const message = document.getElementById("messageParametres");
-
+if (!Number.isFinite(tauxAmende) || tauxAmende < 0 || tauxAmende > 100) {
+    message.textContent = "Veuillez entrer un taux d'amende valide (0 à 100).";
+    return;
+}
         const frais = [
             fraisInscription,
             fraisRetrait,

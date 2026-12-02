@@ -2217,8 +2217,9 @@ if (!Number.isFinite(tauxAmende) || tauxAmende < 0 || tauxAmende > 100) {
                 frais_retrait: fraisRetrait,
                 frais_credit: fraisCredit,
                 frais_tenue_compte: fraisTenueCompte,
-                frais_transfert: fraisTransfert,
-                date_modification: new Date().toISOString()
+               frais_transfert: fraisTransfert,
+taux_amende: tauxAmende,
+date_modification: new Date().toISOString()
             })
             .eq("id", 1);
 

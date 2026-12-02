@@ -2196,6 +2196,9 @@ alert("Bouton Enregistrer fonctionne !");
 const tauxAmende = Number(
     document.getElementById("tauxAmende").value
 );
+const tauxInteretRetard = Number(
+    document.getElementById("tauxInteretRetard").value
+);
 		const jourEcheance = Number(
     document.getElementById("jourEcheance").value
 );

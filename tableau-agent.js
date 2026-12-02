@@ -704,6 +704,196 @@ document.getElementById("clientRemboursement")
 });
 
 // ======================================
+// AFFICHER LE RESTE A REMBOURSER
+// ======================================
+
+document.getElementById("creditRemboursement")
+.addEventListener("change", async function() {
+
+    const creditId = this.value;
+    const zone = document.getElementById(
+        "detailsDetteRemboursement"
+    );
+
+    zone.innerHTML = "";
+
+    if (!creditId) {
+        return;
+    }
+
+    zone.textContent = "Chargement de la situation du crédit...";
+
+    // Charger les échéances
+    const { data: echeances, error: erreurEcheances } =
+        await supabaseClient
+            .from("echeances")
+            .select(`
+                id,
+                numero_echeance,
+                date_echeance,
+                capital_prevu,
+                interet_prevu,
+                montant_amende,
+                montant_interet_retard
+            `)
+            .eq("credit_id", creditId)
+            .order("date_echeance", { ascending: true });
+
+    if (erreurEcheances) {
+        zone.textContent =
+            "Erreur : " + erreurEcheances.message;
+        return;
+    }
+
+    if (!echeances || echeances.length === 0) {
+        zone.textContent = "Aucune échéance trouvée.";
+        return;
+    }
+
+    const idsEcheances = echeances.map(e => e.id);
+
+    // Charger les remboursements déjà effectués
+    const { data: paiements, error: erreurPaiements } =
+        await supabaseClient
+            .from("remboursements")
+            .select(`
+                echeance_id,
+                capital_paye,
+                interet_paye,
+                amende_payee,
+                interet_retard_paye
+            `)
+            .in("echeance_id", idsEcheances);
+
+    if (erreurPaiements) {
+        zone.textContent =
+            "Erreur : " + erreurPaiements.message;
+        return;
+    }
+
+    let totalCapital = 0;
+    let totalInteret = 0;
+    let totalAmende = 0;
+    let totalInteretRetard = 0;
+
+    const tableau = document.createElement("table");
+
+    const entete = tableau.insertRow();
+
+    [
+        "Échéance",
+        "Capital restant",
+        "Intérêt normal",
+        "Amende",
+        "Intérêt retard"
+    ].forEach(function(titre) {
+        const th = document.createElement("th");
+        th.textContent = titre;
+        entete.appendChild(th);
+    });
+
+    echeances.forEach(function(echeance) {
+
+        const paiementsEcheance = (paiements || [])
+            .filter(p => p.echeance_id === echeance.id);
+
+        const capitalPaye = paiementsEcheance.reduce(
+            (s, p) => s + Number(p.capital_paye || 0), 0
+        );
+
+        const interetPaye = paiementsEcheance.reduce(
+            (s, p) => s + Number(p.interet_paye || 0), 0
+        );
+
+        const amendePayee = paiementsEcheance.reduce(
+            (s, p) => s + Number(p.amende_payee || 0), 0
+        );
+
+        const interetRetardPaye = paiementsEcheance.reduce(
+            (s, p) => s + Number(p.interet_retard_paye || 0), 0
+        );
+
+        const capitalRestant = Math.max(
+            0,
+            Number(echeance.capital_prevu || 0) - capitalPaye
+        );
+
+        const interetRestant = Math.max(
+            0,
+            Number(echeance.interet_prevu || 0) - interetPaye
+        );
+
+        const amendeRestante = Math.max(
+            0,
+            Number(echeance.montant_amende || 0) - amendePayee
+        );
+
+        const interetRetardRestant = Math.max(
+            0,
+            Number(echeance.montant_interet_retard || 0)
+                - interetRetardPaye
+        );
+
+        totalCapital += capitalRestant;
+        totalInteret += interetRestant;
+        totalAmende += amendeRestante;
+        totalInteretRetard += interetRetardRestant;
+
+        const ligne = tableau.insertRow();
+
+        [
+            echeance.numero_echeance,
+            capitalRestant,
+            interetRestant,
+            amendeRestante,
+            interetRetardRestant
+        ].forEach(function(valeur, index) {
+
+            const cellule = ligne.insertCell();
+
+            cellule.textContent = index === 0
+                ? valeur
+                : Number(valeur).toLocaleString("fr-FR") + " BIF";
+        });
+    });
+
+    const totalGeneral =
+        totalCapital +
+        totalInteret +
+        totalAmende +
+        totalInteretRetard;
+
+    zone.innerHTML = "";
+
+    const titre = document.createElement("h4");
+    titre.textContent = "Situation du crédit";
+    zone.appendChild(titre);
+
+    zone.appendChild(tableau);
+
+    const resume = document.createElement("div");
+
+    resume.innerHTML = `
+        <p><strong>Capital restant :</strong>
+        ${totalCapital.toLocaleString("fr-FR")} BIF</p>
+
+        <p><strong>Intérêt normal restant :</strong>
+        ${totalInteret.toLocaleString("fr-FR")} BIF</p>
+
+        <p><strong>Amende restante :</strong>
+        ${totalAmende.toLocaleString("fr-FR")} BIF</p>
+
+        <p><strong>Intérêt de retard restant :</strong>
+        ${totalInteretRetard.toLocaleString("fr-FR")} BIF</p>
+
+        <h3>Total restant à payer :
+        ${totalGeneral.toLocaleString("fr-FR")} BIF</h3>
+    `;
+
+    zone.appendChild(resume);
+});
+
+// ======================================
 // ENREGISTRER UN REMBOURSEMENT
 // ======================================
 

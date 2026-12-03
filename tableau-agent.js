@@ -146,57 +146,106 @@ document.getElementById("btnVoirClients").addEventListener("click", async functi
         return;
     }
 
-    const { data: clients, error } = await supabaseClient
-        .from("clients")
-        .select("id, code_client, nom_complet, telephone, adresse, numero_piece, date_inscription, actif")
-        .eq("agent_id", agent.id)
-        .order("nom_complet", { ascending: true });
+   const { data: clients, error } = await supabaseClient
+    .from("clients")
+    .select("id, code_client, nom_complet, telephone, adresse, numero_piece, date_inscription, auth_user_id")
+    .eq("agent_id", agent.id)
+    .order("nom_complet", { ascending: true });
 
-    if (error) {
-        zone.textContent = "Erreur : " + error.message;
-        return;
-    }
+if (error) {
+    zone.textContent = "Erreur : " + error.message;
+    return;
+}
 
-    if (!clients || clients.length === 0) {
-        zone.textContent = "Aucun Client trouvé.";
-        return;
-    }
+if (!clients || clients.length === 0) {
+    zone.textContent = "Aucun Client trouvé.";
+    return;
+}
 
-    const tableau = document.createElement("table");
-    const entete = tableau.insertRow();
+const tableau = document.createElement("table");
+const entete = tableau.insertRow();
+
+[
+    "Code Client",
+    "Nom complet",
+    "Téléphone",
+    "Adresse",
+    "Numéro pièce",
+    "Date inscription",
+    "Compte Client"
+].forEach(function(titre) {
+    const cellule = document.createElement("th");
+    cellule.textContent = titre;
+    entete.appendChild(cellule);
+});
+
+clients.forEach(function(client) {
+    const ligne = tableau.insertRow();
 
     [
-        "Code Client",
-        "Nom complet",
-        "Téléphone",
-        "Adresse",
-        "Numéro pièce",
-        "Date inscription",
-        "Statut"
-    ].forEach(function(titre) {
-        const cellule = document.createElement("th");
-        cellule.textContent = titre;
-        entete.appendChild(cellule);
+        client.code_client,
+        client.nom_complet,
+        client.telephone,
+        client.adresse,
+        client.numero_piece,
+        client.date_inscription
+    ].forEach(function(valeur) {
+        const cellule = ligne.insertCell();
+        cellule.textContent = valeur ?? "";
     });
 
-    clients.forEach(function(client) {
-        const ligne = tableau.insertRow();
+    const celluleAction = ligne.insertCell();
 
-        [
-            client.code_client,
-            client.nom_complet,
-            client.telephone,
-            client.adresse,
-            client.numero_piece,
-            client.date_inscription,
-            client.actif ? "Actif" : "Désactivé"
-        ].forEach(function(valeur) {
-            const cellule = ligne.insertCell();
-            cellule.textContent = valeur ?? "";
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+
+    if (client.auth_user_id) {
+        bouton.textContent = "Compte déjà créé";
+        bouton.disabled = true;
+    } else {
+        bouton.textContent = "Créer compte Client";
+
+        bouton.addEventListener("click", async function() {
+
+            const confirmation = confirm(
+                "Créer un compte pour " + client.nom_complet + " ?"
+            );
+
+            if (!confirmation) return;
+
+            bouton.disabled = true;
+            bouton.textContent = "Création en cours...";
+
+            const { data, error } =
+                await supabaseClient.functions.invoke(
+                    "creer-compte-client",
+                    {
+                        body: {
+                            client_id: client.id
+                        }
+                    }
+                );
+
+            if (error || !data || !data.success) {
+                alert(
+                    "Erreur : " +
+                    (data?.error || error?.message || "Création impossible.")
+                );
+
+                bouton.disabled = false;
+                bouton.textContent = "Créer compte Client";
+                return;
+            }
+
+            alert(data.message);
+            document.getElementById("btnVoirClients").click();
         });
-    });
+    }
 
-    zone.replaceChildren(tableau);
+    celluleAction.appendChild(bouton);
+});
+
+zone.replaceChildren(tableau);
 });
 document.getElementById("rechercheClient").addEventListener("input", function() {
 

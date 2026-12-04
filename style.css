@@ -573,3 +573,96 @@ main table {
         page-break-after: auto;
     }
 }
+
+/* ======================================
+   ESPACE CLIENT - DESIGN RESPONSIVE
+====================================== */
+
+.client-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6f9;
+}
+
+.client-sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: #123b32;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.client-sidebar h2 {
+    font-size: 20px;
+    margin-bottom: 0;
+}
+
+.client-sidebar p {
+    color: #d4e5df;
+}
+
+.client-menu,
+.client-logout {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.client-menu {
+    background: transparent;
+    color: white;
+}
+
+.client-menu:hover,
+.client-menu.active {
+    background: #26745e;
+}
+
+.client-logout {
+    background: #b83232;
+    color: white;
+    margin-top: 15px;
+}
+
+.client-content {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+.client-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.client-section[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .client-layout {
+        flex-direction: column;
+    }
+
+    .client-sidebar {
+        width: auto;
+        min-width: 0;
+    }
+
+    .client-content {
+        padding: 15px;
+    }
+
+    .client-section {
+        padding: 18px;
+    }
+}

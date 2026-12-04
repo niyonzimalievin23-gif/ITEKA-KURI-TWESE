@@ -10,16 +10,77 @@
 <body>
 
     <header>
-        <img src="logo.png" alt="Logo ITEKA KURI TWESE" width="100">
-        <h1>Mon Espace Client</h1>
-    </header>
+        
+<div class="client-layout">
 
-    <main>
-        <h2>Bienvenue sur votre espace personnel</h2>
+    <aside class="client-sidebar">
+        <h2>ITEKA KURI TWESE</h2>
+        <p>Espace Client</p>
 
-        <p id="messageClient">Chargement de vos informations...</p>
+        <button class="client-menu active" data-section="accueil">
+            Accueil
+        </button>
 
-        <button id="btnDeconnexion">Déconnexion</button>
+        <button class="client-menu" data-section="epargnes">
+            Mes Épargnes
+        </button>
+
+        <button class="client-menu" data-section="credits">
+            Mes Crédits
+        </button>
+
+        <button class="client-menu" data-section="remboursements">
+            Mes Remboursements
+        </button>
+
+        <button class="client-menu" data-section="echeances">
+            Mes Échéances
+        </button>
+
+        <button class="client-menu" data-section="motdepasse">
+            Changer mot de passe
+        </button>
+
+        <button id="btnDeconnexion" class="client-logout">
+            Déconnexion
+        </button>
+    </aside>
+
+    <main class="client-content">
+
+        <section id="accueil" class="client-section">
+            <h1>Bienvenue dans votre espace Client</h1>
+            <p id="messageClient">Chargement de vos informations...</p>
+        </section>
+
+        <section id="epargnes" class="client-section" hidden>
+            <h2>Mes Épargnes</h2>
+            <p>Vos opérations d'épargne apparaîtront ici.</p>
+        </section>
+
+        <section id="credits" class="client-section" hidden>
+            <h2>Mes Crédits</h2>
+            <p>Vos crédits apparaîtront ici.</p>
+        </section>
+
+        <section id="remboursements" class="client-section" hidden>
+            <h2>Mes Remboursements</h2>
+            <p>Vos remboursements apparaîtront ici.</p>
+        </section>
+
+        <section id="echeances" class="client-section" hidden>
+            <h2>Mes Échéances</h2>
+            <p>Vos échéances apparaîtront ici.</p>
+        </section>
+
+        <section id="motdepasse" class="client-section" hidden>
+            <h2>Changer mon mot de passe</h2>
+            <p>Cette fonctionnalité sera ajoutée ensuite.</p>
+        </section>
+
+    </main>
+</div>
+
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

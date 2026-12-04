@@ -10,19 +10,33 @@ const identificationForm = document.getElementById("identificationForm");
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+   
+const identifiant = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
+// Client akoresha numero ya telephone y'imibare 8
+const emailConnexion = /^[0-9]{8}$/.test(identifiant)
+    ? `client-${identifiant}@clients.itekakuri-twese.com`
+    : identifiant;
+
+const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: emailConnexion,
+    password: password
+});
+
 
     if (error) {
         alert("Erreur de connexion : " + error.message);
         return;
     }
+// ======================================
+// REDIRECTION DU CLIENT
+// ======================================
 
+if (data.user?.user_metadata?.role === "client") {
+    window.location.href = "tableau-client.html";
+    return;
+}
     loginForm.style.display = "none";
     identificationForm.style.display = "block";
 });

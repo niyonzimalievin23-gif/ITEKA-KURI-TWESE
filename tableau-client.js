@@ -63,3 +63,32 @@ document.getElementById("btnDeconnexion")
     });
 
 verifierClient();
+
+// ======================================
+// NAVIGATION DES MENUS CLIENT
+// ======================================
+
+const boutonsMenus = document.querySelectorAll(".client-menu");
+const sectionsClient = document.querySelectorAll(".client-section");
+
+boutonsMenus.forEach(function(bouton) {
+
+    bouton.addEventListener("click", function() {
+
+        const sectionChoisie = bouton.dataset.section;
+
+        sectionsClient.forEach(function(section) {
+            section.hidden = true;
+        });
+
+        document.getElementById(sectionChoisie).hidden = false;
+
+        boutonsMenus.forEach(function(btn) {
+            btn.classList.remove("active");
+        });
+
+        bouton.classList.add("active");
+    });
+
+});
+

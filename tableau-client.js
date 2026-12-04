@@ -44,6 +44,7 @@ async function verifierClient() {
         " | Code Client : " + client.code_client +
         " | Téléphone : " + client.telephone;
     await chargerEpargnes(client.id);
+    await chargerCredits(client.id);
 }
 
 // ======================================
@@ -123,6 +124,68 @@ async function chargerEpargnes(clientId) {
             new Date(operation.date_operation).toLocaleDateString("fr-FR");
 
         zone.appendChild(ligne);
+    });
+}
+
+// ======================================
+// CHARGER LES CREDITS DU CLIENT
+// ======================================
+
+async function chargerCredits(clientId) {
+
+    const zone = document.getElementById("listeCredits");
+
+    zone.textContent = "Chargement des crédits...";
+
+    const { data: credits, error } = await supabaseClient
+        .from("credits")
+        .select(`
+            montant_credit,
+            taux_interet,
+            montant_total,
+            date_credit,
+            date_echeance,
+            statut,
+            duree
+        `)
+        .eq("client_id", clientId)
+        .order("date_credit", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!credits || credits.length === 0) {
+        zone.textContent = "Aucun crédit trouvé.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    credits.forEach(function(credit) {
+
+        const carte = document.createElement("div");
+
+        carte.style.padding = "15px";
+        carte.style.marginBottom = "15px";
+        carte.style.border = "1px solid #ddd";
+        carte.style.borderRadius = "8px";
+
+        const montant = Number(credit.montant_credit || 0);
+        const total = Number(credit.montant_total || 0);
+
+        carte.innerHTML = `
+            <h3>Crédit - ${credit.statut || ""}</h3>
+            <p>Montant du crédit : ${montant.toLocaleString("fr-FR")} BIF</p>
+            <p>Taux d'intérêt : ${Number(credit.taux_interet || 0)} %</p>
+            <p>Montant total à rembourser : ${total.toLocaleString("fr-FR")} BIF</p>
+            <p>Durée : ${credit.duree || 0} mois</p>
+            <p>Date du crédit : ${credit.date_credit || ""}</p>
+            <p>Date d'échéance : ${credit.date_echeance || ""}</p>
+        `;
+
+        zone.appendChild(carte);
     });
 }
 

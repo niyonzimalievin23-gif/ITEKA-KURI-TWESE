@@ -43,6 +43,7 @@ async function verifierClient() {
         "Bienvenue " + client.nom_complet +
         " | Code Client : " + client.code_client +
         " | Téléphone : " + client.telephone;
+    await chargerEpargnes(client.id);
 }
 
 // ======================================
@@ -63,6 +64,67 @@ document.getElementById("btnDeconnexion")
     });
 
 verifierClient();
+
+// ======================================
+// CHARGER LES EPARGNES DU CLIENT
+// ======================================
+
+async function chargerEpargnes(clientId) {
+
+    const zone = document.getElementById("listeEpargnes");
+    const totalZone = document.getElementById("totalEpargnes");
+
+    zone.textContent = "Chargement des épargnes...";
+
+    const { data: epargnes, error } = await supabaseClient
+        .from("epargnes")
+        .select("type_operation, montant, date_operation, observation")
+        .eq("client_id", clientId)
+        .order("date_operation", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    let total = 0;
+
+    (epargnes || []).forEach(function(operation) {
+        const montant = Number(operation.montant) || 0;
+
+        if (operation.type_operation?.toLowerCase() === "depot") {
+            total += montant;
+        } else if (operation.type_operation?.toLowerCase() === "retrait") {
+            total -= montant;
+        }
+    });
+
+    totalZone.textContent =
+        total.toLocaleString("fr-FR") + " BIF";
+
+    if (!epargnes || epargnes.length === 0) {
+        zone.textContent = "Aucune opération d'épargne.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    epargnes.forEach(function(operation) {
+
+        const ligne = document.createElement("div");
+
+        ligne.style.padding = "12px";
+        ligne.style.borderBottom = "1px solid #ddd";
+
+        ligne.textContent =
+            operation.type_operation + " | " +
+            Number(operation.montant).toLocaleString("fr-FR") +
+            " BIF | " +
+            new Date(operation.date_operation).toLocaleDateString("fr-FR");
+
+        zone.appendChild(ligne);
+    });
+}
 
 // ======================================
 // NAVIGATION DES MENUS CLIENT

@@ -36,7 +36,9 @@
         <button class="client-menu" data-section="echeances">
             Mes Échéances
         </button>
-
+<button class="client-menu" data-section="transfert">
+    Transfert
+</button>
         <button class="client-menu" data-section="motdepasse">
             Changer mot de passe
         </button>
@@ -85,6 +87,23 @@
             <h2>Mes Échéances</h2>
             <p>Vos échéances apparaîtront ici.</p>
         </section>
+        <section id="transfert" class="client-section" hidden>
+    <h2>Effectuer un transfert</h2>
+
+    <label>Code du client destinataire</label>
+    <input type="text" id="codeDestinataire"
+           placeholder="Code du client">
+
+    <label>Montant à transférer (BIF)</label>
+    <input type="number" id="montantTransfert"
+           min="1" placeholder="Montant">
+
+    <button type="button" id="btnEffectuerTransfert">
+        Effectuer le transfert
+    </button>
+
+    <div id="messageTransfert"></div>
+</section>
 
         <section id="motdepasse" class="client-section" hidden>
             <h2>Changer mon mot de passe</h2>

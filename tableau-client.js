@@ -258,6 +258,65 @@ async function chargerEcheances(clientId) {
     });
 }
 // ======================================
+// CHARGER LES REMBOURSEMENTS DU CLIENT
+// ======================================
+
+async function chargerRemboursements(clientId) {
+
+    const zone = document.getElementById("listeRemboursements");
+
+    zone.textContent = "Chargement des remboursements...";
+
+    const { data: remboursements, error } = await supabaseClient
+        .from("remboursements")
+        .select(`
+            montant_rembourse,
+            date_remboursement,
+            capital_paye,
+            interet_paye,
+            amende_payee,
+            interet_retard_paye,
+            observation
+        `)
+        .eq("client_id", clientId)
+        .order("date_remboursement", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!remboursements || remboursements.length === 0) {
+        zone.textContent = "Aucun remboursement trouvé.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    remboursements.forEach(function(r) {
+
+        const carte = document.createElement("div");
+
+        carte.style.padding = "15px";
+        carte.style.marginBottom = "15px";
+        carte.style.border = "1px solid #ddd";
+        carte.style.borderRadius = "8px";
+
+        carte.innerHTML = `
+            <h3>Remboursement</h3>
+            <p>Date : ${r.date_remboursement || ""}</p>
+            <p>Montant remboursé : ${Number(r.montant_rembourse || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Capital payé : ${Number(r.capital_paye || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Intérêt payé : ${Number(r.interet_paye || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Amende payée : ${Number(r.amende_payee || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Intérêt de retard payé : ${Number(r.interet_retard_paye || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Observation : ${r.observation || ""}</p>
+        `;
+
+        zone.appendChild(carte);
+    });
+}
+// ======================================
 // NAVIGATION DES MENUS CLIENT
 // ======================================
 

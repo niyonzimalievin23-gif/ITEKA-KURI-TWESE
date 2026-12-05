@@ -1302,6 +1302,7 @@ document.getElementById("btnChargerRapports")
         resultatCredits,
         resultatRemboursements,
         resultatCaisse
+	    resultatCaisseAdmin
     ] = await Promise.all([
 
         supabaseClient.from("agents").select("id"),
@@ -1309,8 +1310,8 @@ document.getElementById("btnChargerRapports")
         supabaseClient.from("epargnes").select("type_operation, montant"),
         supabaseClient.from("credits").select("montant_credit"),
         supabaseClient.from("remboursements").select("montant_rembourse"),
-        supabaseClient.from("caisse_operations").select("type_operation, montant")
-
+        supabaseClient.from("caisse_operations").select("type_operation, montant"),
+supabaseClient.from("caisse_generale_admin").select("type_operation, montant")
     ]);
 
     const resultats = [
@@ -1320,6 +1321,7 @@ document.getElementById("btnChargerRapports")
         resultatCredits,
         resultatRemboursements,
         resultatCaisse
+		resultatCaisseAdmin
     ];
 
     const erreur = resultats.find(r => r.error);
@@ -1335,7 +1337,7 @@ document.getElementById("btnChargerRapports")
     const credits = resultatCredits.data || [];
     const remboursements = resultatRemboursements.data || [];
     const caisse = resultatCaisse.data || [];
-
+const caisseAdmin = resultatCaisseAdmin.data || [];
     let totalDepots = 0;
     let totalRetraits = 0;
     let totalCredits = 0;
@@ -1372,7 +1374,17 @@ document.getElementById("btnChargerRapports")
             totalSorties += montant;
         }
     });
+caisseAdmin.forEach(function(operation) {
+    const montant = Number(operation.montant) || 0;
 
+    if (operation.type_operation === "ENTREE") {
+        totalEntrees += montant;
+    }
+
+    if (operation.type_operation === "SORTIE") {
+        totalSorties += montant;
+    }
+});
     const soldeCaisse = totalEntrees - totalSorties;
 
     const tableau = document.createElement("table");

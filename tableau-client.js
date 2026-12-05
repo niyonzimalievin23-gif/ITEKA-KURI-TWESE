@@ -92,7 +92,6 @@ async function chargerEpargnes(clientId) {
     return;
 }
 
-console.log("REMBOURSEMENTS CHARGÉS :", remboursements);
 
     let total = 0;
 

@@ -1301,7 +1301,7 @@ document.getElementById("btnChargerRapports")
         resultatEpargnes,
         resultatCredits,
         resultatRemboursements,
-        resultatCaisse
+        resultatCaisse,
 	    resultatCaisseAdmin
     ] = await Promise.all([
 
@@ -1320,7 +1320,7 @@ supabaseClient.from("caisse_generale_admin").select("type_operation, montant")
         resultatEpargnes,
         resultatCredits,
         resultatRemboursements,
-        resultatCaisse
+        resultatCaisse,
 		resultatCaisseAdmin
     ];
 

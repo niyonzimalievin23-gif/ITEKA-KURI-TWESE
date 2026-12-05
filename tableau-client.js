@@ -216,4 +216,85 @@ boutonsMenus.forEach(function(bouton) {
     });
 
 });
+// ======================================
+// EFFECTUER UN TRANSFERT CLIENT
+// ======================================
 
+const btnTransfert = document.getElementById(
+    "btnEffectuerTransfert"
+);
+
+if (btnTransfert) {
+
+    btnTransfert.addEventListener("click", async function() {
+
+        const code = document.getElementById(
+            "codeDestinataire"
+        ).value.trim();
+
+        const montant = Number(
+            document.getElementById("montantTransfert").value
+        );
+
+        const message = document.getElementById(
+            "messageTransfert"
+        );
+
+        if (!code) {
+            message.textContent = "Veuillez saisir le code du destinataire.";
+            return;
+        }
+
+        if (!montant || montant <= 0) {
+            message.textContent = "Montant invalide.";
+            return;
+        }
+
+        if (!confirm(
+            "Confirmez-vous ce transfert de " +
+            montant.toLocaleString("fr-FR") + " BIF ?"
+        )) {
+            return;
+        }
+
+        btnTransfert.disabled = true;
+        message.textContent = "Transfert en cours...";
+
+        const { data, error } = await supabaseClient.rpc(
+            "effectuer_transfert_client",
+            {
+                p_code_destinataire: code,
+                p_montant: montant
+            }
+        );
+
+        btnTransfert.disabled = false;
+
+        if (error) {
+            message.textContent =
+                "Erreur : " + error.message;
+            return;
+        }
+
+        if (!data || !data.success) {
+            message.textContent = "Transfert non effectué.";
+            return;
+        }
+
+        message.textContent =
+            "Transfert effectué avec succès ! " +
+            "Destinataire : " + data.destinataire +
+            " | Montant : " +
+            Number(data.montant).toLocaleString("fr-FR") +
+            " BIF | Frais : " +
+            Number(data.frais).toLocaleString("fr-FR") +
+            " BIF";
+
+        document.getElementById("codeDestinataire").value = "";
+        document.getElementById("montantTransfert").value = "";
+
+        await verifierClient();
+
+    });
+
+}

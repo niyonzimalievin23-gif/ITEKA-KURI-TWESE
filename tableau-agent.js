@@ -612,14 +612,16 @@ document.getElementById("btnEnregistrerCredit")
         }
     );
 
-    if (error) {
+   if (error) {
 
-        message.textContent =
-            "Erreur : " + error.message;
+    console.error("ERREUR CREATION CREDIT :", error);
 
-        return;
-    }
+    message.textContent =
+        "Erreur lors de la création du crédit : " +
+        error.message;
 
+    return;
+}
     message.textContent =
         "Crédit enregistré avec succès ! Les échéances ont été créées.";
 

@@ -188,7 +188,74 @@ async function chargerCredits(clientId) {
         zone.appendChild(carte);
     });
 }
+// ======================================
+// CHARGER LES ECHEANCES DU CLIENT
+// ======================================
 
+async function chargerEcheances(clientId) {
+
+    const zone = document.getElementById("listeEcheances");
+
+    zone.textContent = "Chargement des échéances...";
+
+    const { data: echeances, error } = await supabaseClient
+        .from("echeances")
+        .select(`
+            numero_echeance,
+            date_echeance,
+            capital_prevu,
+            interet_prevu,
+            montant_prevu,
+            montant_paye,
+            montant_amende,
+            statut,
+            credit_id
+        `)
+        .in(
+            "credit_id",
+            (await supabaseClient
+                .from("credits")
+                .select("id")
+                .eq("client_id", clientId)
+            ).data?.map(c => c.id) || []
+        )
+        .order("date_echeance", { ascending: true });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!echeances || echeances.length === 0) {
+        zone.textContent = "Aucune échéance trouvée.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    echeances.forEach(function(e) {
+
+        const carte = document.createElement("div");
+
+        carte.style.padding = "15px";
+        carte.style.marginBottom = "15px";
+        carte.style.border = "1px solid #ddd";
+        carte.style.borderRadius = "8px";
+
+        carte.innerHTML = `
+            <h3>Échéance N° ${e.numero_echeance}</h3>
+            <p>Date : ${e.date_echeance || ""}</p>
+            <p>Capital : ${Number(e.capital_prevu || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Intérêts : ${Number(e.interet_prevu || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Montant prévu : ${Number(e.montant_prevu || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Montant payé : ${Number(e.montant_paye || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Amende : ${Number(e.montant_amende || 0).toLocaleString("fr-FR")} BIF</p>
+            <p>Statut : ${e.statut || ""}</p>
+        `;
+
+        zone.appendChild(carte);
+    });
+}
 // ======================================
 // NAVIGATION DES MENUS CLIENT
 // ======================================

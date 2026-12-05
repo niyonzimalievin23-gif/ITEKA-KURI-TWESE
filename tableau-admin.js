@@ -1170,24 +1170,43 @@ document.getElementById("btnVoirCaisseAdmin")
         .from("caisse_operations")
         .select("*")
         .order("date_operation", { ascending: false });
-
+const { data: operationsAdmin, error: errorAdmin } = await supabaseClient
+    .from("caisse_generale_admin")
+    .select("*")
+    .order("date_operation", { ascending: false });
+	if (errorAdmin) {
+    console.error("Erreur caisse générale admin :", errorAdmin);
+}
     if (error) {
         zone.textContent = "Erreur : " + error.message;
         return;
     }
 
-    if (!operations || operations.length === 0) {
-        zone.textContent = "Aucune opération de caisse trouvée.";
-        document.getElementById("soldeGeneralAdmin").textContent = "0 BIF";
-        return;
-    }
+   if (
+    (!operations || operations.length === 0) &&
+    (!operationsAdmin || operationsAdmin.length === 0)
+) {
+    zone.textContent = "Aucune opération de caisse trouvée.";
+    document.getElementById("soldeGeneralAdmin").textContent = "0 BIF";
+    return;
+}
 
     const { data: agents } = await supabaseClient
         .from("agents")
         .select("id, nom_complet");
 
-    let totalEntrees = 0;
-    let totalSorties = 0;
+   let totalEntrees = 0;
+let totalSorties = 0;
+(operationsAdmin || []).forEach(function(operation) {
+    const montant = Number(operation.montant) || 0;
+
+    if (operation.type_operation === "ENTREE") {
+        totalEntrees += montant;
+    } else if (operation.type_operation === "SORTIE") {
+        totalSorties += montant;
+    }
+});
+
 
     const tableau = document.createElement("table");
     const entete = tableau.insertRow();
@@ -1232,11 +1251,31 @@ document.getElementById("btnVoirCaisseAdmin")
 
     });
 
-    const solde = totalEntrees - totalSorties;
+   const solde = totalEntrees - totalSorties;
 
-    document.getElementById("soldeGeneralAdmin").textContent =
-        solde.toLocaleString("fr-FR") + " BIF";
+    
+(operationsAdmin || []).forEach(function(operation) {
 
+    const ligne = tableau.insertRow();
+    const montant = Number(operation.montant) || 0;
+
+    [
+        operation.date_operation,
+        "ADMIN",
+        operation.type_operation,
+        operation.source_type,
+        montant.toLocaleString("fr-FR"),
+        operation.observation || ""
+    ].forEach(function(valeur) {
+        const cellule = ligne.insertCell();
+        cellule.textContent = valeur ?? "";
+    });
+
+});
+	const solde = totalEntrees - totalSorties;
+
+document.getElementById("soldeGeneralAdmin").textContent =
+    solde.toLocaleString("fr-FR") + " BIF";
     const resume = document.createElement("p");
     resume.textContent =
         "Total Entrées : " + totalEntrees.toLocaleString("fr-FR") +

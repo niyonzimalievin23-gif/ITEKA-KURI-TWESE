@@ -86,9 +86,12 @@ async function chargerEpargnes(clientId) {
         .order("date_operation", { ascending: false });
 
     if (error) {
-        zone.textContent = "Erreur : " + error.message;
-        return;
-    }
+    console.error("ERREUR REMBOURSEMENTS :", error);
+    zone.textContent = "Erreur : " + error.message;
+    return;
+}
+
+console.log("REMBOURSEMENTS CHARGÉS :", remboursements);
 
     let total = 0;
 

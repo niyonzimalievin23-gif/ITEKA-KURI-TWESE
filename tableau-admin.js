@@ -2252,7 +2252,15 @@ date_modification: new Date().toISOString()
             message.textContent = "Erreur : " + error.message;
             return;
         }
+const { error: erreurEcheances } = await supabaseClient
+    .rpc("modifier_echeances_non_payees");
 
+if (erreurEcheances) {
+    message.textContent =
+        "Paramètres enregistrés, mais erreur de modification des échéances : " +
+        erreurEcheances.message;
+    return;
+}
         message.textContent = "Paramètres enregistrés avec succès.";
     });
 

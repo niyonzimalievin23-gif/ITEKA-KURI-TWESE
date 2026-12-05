@@ -44,8 +44,9 @@ async function verifierClient() {
         " | Code Client : " + client.code_client +
         " | Téléphone : " + client.telephone;
     await chargerEpargnes(client.id);
-    await chargerCredits(client.id);
-    await chargerEcheances(client.id);
+await chargerCredits(client.id);
+await chargerEcheances(client.id);
+await chargerRemboursements(client.id);
 }
 
 // ======================================

@@ -1126,6 +1126,7 @@ const sectionsAgent = [
     "sectionClients",
     "sectionEpargnes",
     "sectionCredits",
+    "sectionEcheances",
     "sectionRemboursements",
     "sectionCaisse",
     "sectionDemandes"
@@ -1295,4 +1296,84 @@ document.getElementById("btnFermerClients")
 
     document.getElementById("rechercheClient").value = "";
 
+});
+// ==================================
+// AFFICHER LES ECHEANCES DE L'AGENT
+// ==================================
+
+document.getElementById("btnVoirEcheances")
+.addEventListener("click", async function() {
+
+    const zone = document.getElementById("listeEcheances");
+
+    zone.textContent = "Chargement des échéances...";
+const { data: utilisateur, error: erreurAuth } =
+    await supabaseClient.auth.getUser();
+
+if (erreurAuth || !utilisateur.user) {
+    zone.textContent = "Erreur : utilisateur non connecté.";
+    return;
+}
+
+const { data: agent, error: erreurAgent } =
+    await supabaseClient
+        .from("agents")
+        .select("id")
+        .eq("auth_user_id", utilisateur.user.id)
+        .eq("actif", true)
+        .single();
+
+if (erreurAgent || !agent) {
+    zone.textContent = "Agent introuvable.";
+    return;
+}
+    const { data: echeances, error } = await supabaseClient
+    .from("echeances")
+    .select(`
+        id,
+        credit_id,
+        numero_echeance,
+        date_echeance,
+        capital_prevu,
+        interet_prevu,
+        montant_prevu,
+        montant_paye,
+        montant_amende,
+        statut
+    `)
+    .eq("agent_id", agent.id)
+    .order("date_echeance", { ascending: true });
+
+if (error) {
+    zone.textContent = "Erreur : " + error.message;
+    return;
+}
+    zone.innerHTML = "";
+
+if (!echeances || echeances.length === 0) {
+    zone.textContent = "Aucune échéance trouvée.";
+    return;
+}
+
+echeances.forEach(function(echeance) {
+
+    const bloc = document.createElement("div");
+
+    bloc.style.border = "1px solid #ccc";
+    bloc.style.padding = "10px";
+    bloc.style.margin = "10px 0";
+
+    bloc.innerHTML = `
+        <h4>Échéance ${echeance.numero_echeance}</h4>
+        <p>Date : ${echeance.date_echeance}</p>
+        <p>Capital : ${echeance.capital_prevu} BIF</p>
+        <p>Intérêt : ${echeance.interet_prevu} BIF</p>
+        <p>Montant prévu : ${echeance.montant_prevu} BIF</p>
+        <p>Montant payé : ${echeance.montant_paye} BIF</p>
+        <p>Amende : ${echeance.montant_amende} BIF</p>
+        <p>Statut : ${echeance.statut}</p>
+    `;
+
+    zone.appendChild(bloc);
+});
 });

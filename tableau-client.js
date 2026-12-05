@@ -47,6 +47,7 @@ async function verifierClient() {
 await chargerCredits(client.id);
 await chargerEcheances(client.id);
 await chargerRemboursements(client.id);
+    console.log("APPEL REMBOURSEMENTS EFFECTUÉ");
 }
 
 // ======================================

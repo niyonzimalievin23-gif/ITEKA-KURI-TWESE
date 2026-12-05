@@ -1250,9 +1250,6 @@ let totalSorties = 0;
         });
 
     });
-
-   const solde = totalEntrees - totalSorties;
-
     
 (operationsAdmin || []).forEach(function(operation) {
 

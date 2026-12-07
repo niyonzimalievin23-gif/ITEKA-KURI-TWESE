@@ -39,6 +39,30 @@ const { data, error } = await supabaseClient.auth.signInWithPassword({
         alert("Erreur de connexion : " + error.message);
         return;
     }
+  // ==========================================
+// VERIFICATION DE L'APPAREIL
+// ==========================================
+
+const { data: appareilData, error: appareilError } =
+    await supabaseClient.rpc(
+        "verifier_appareil_utilisateur",
+        { p_device_id: localStorage.getItem("device_id") }
+    );
+
+if (appareilError) {
+    alert("Erreur de vérification de l'appareil : " + appareilError.message);
+    await supabaseClient.auth.signOut();
+    return;
+}
+
+if (
+    appareilData.statut !== "approuve" &&
+    appareilData.statut !== "admin"
+) {
+    alert("Ce téléphone n'est pas encore autorisé. Demande envoyée à l'Administrateur.");
+    await supabaseClient.auth.signOut();
+    return;
+}  
 // ======================================
 // REDIRECTION DU CLIENT
 // ======================================

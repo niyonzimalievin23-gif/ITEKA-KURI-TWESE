@@ -2313,3 +2313,104 @@ if (erreurEcheances) {
     });
 
 }
+// ==========================================
+// GESTION DES DEMANDES D'AUTORISATION
+// DES APPAREILS
+// ==========================================
+
+async function chargerDemandesAppareilsAdmin() {
+
+    const zone = document.getElementById(
+        "listeDemandesAppareils"
+    );
+
+    if (!zone) return;
+
+    zone.textContent = "Chargement des demandes...";
+
+    const { data, error } = await supabaseClient
+        .from("appareils_utilisateurs")
+        .select("id, role, device_id, statut, date_demande")
+        .eq("statut", "en_attente")
+        .order("date_demande", { ascending: false });
+
+    if (error) {
+        zone.textContent =
+            "Erreur : " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        zone.textContent =
+            "Aucune demande en attente.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    data.forEach(function(demande) {
+
+        const bloc = document.createElement("div");
+
+        bloc.style.border = "1px solid #ccc";
+        bloc.style.padding = "12px";
+        bloc.style.marginBottom = "10px";
+
+        bloc.innerHTML = `
+            <p><strong>Utilisateur :</strong> ${demande.role}</p>
+            <p><strong>Identifiant appareil :</strong> ${demande.device_id}</p>
+            <p><strong>Date :</strong> ${new Date(demande.date_demande).toLocaleString()}</p>
+            <button class="btnApprouverAppareil">Approuver</button>
+            <button class="btnRefuserAppareil">Refuser</button>
+        `;
+
+        bloc.querySelector(".btnApprouverAppareil")
+        .addEventListener("click", function() {
+            traiterDemandeAppareilAdmin(demande.id, true);
+        });
+
+        bloc.querySelector(".btnRefuserAppareil")
+        .addEventListener("click", function() {
+            traiterDemandeAppareilAdmin(demande.id, false);
+        });
+
+        zone.appendChild(bloc);
+    });
+}
+
+
+// ==========================================
+// APPROUVER OU REFUSER UNE DEMANDE
+// ==========================================
+
+async function traiterDemandeAppareilAdmin(id, approuver) {
+
+    const confirmation = confirm(
+        approuver
+            ? "Voulez-vous autoriser ce téléphone ?"
+            : "Voulez-vous refuser cette demande ?"
+    );
+
+    if (!confirmation) return;
+
+    const { error } = await supabaseClient.rpc(
+        "traiter_demande_appareil",
+        {
+            p_demande_id: id,
+            p_approuver: approuver
+        }
+    );
+
+    if (error) {
+        alert("Erreur : " + error.message);
+        return;
+    }
+
+    alert(
+        approuver
+            ? "Téléphone autorisé avec succès."
+            : "Demande refusée."
+    );
+
+    chargerDemandesAppareilsAdmin();
+}

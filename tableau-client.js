@@ -428,3 +428,70 @@ if (btnTransfert) {
     });
 
 }
+// ======================================
+// CHANGER LE MOT DE PASSE DU CLIENT
+// ======================================
+
+const btnChangerMotDePasse = document.getElementById(
+    "btnChangerMotDePasse"
+);
+
+if (btnChangerMotDePasse) {
+
+    btnChangerMotDePasse.addEventListener("click", async function() {
+
+        const ancien = document.getElementById("ancienMotDePasse").value;
+        const nouveau = document.getElementById("nouveauMotDePasse").value;
+        const confirmation = document.getElementById("confirmerMotDePasse").value;
+        const message = document.getElementById("messageMotDePasse");
+
+        if (!ancien || !nouveau || !confirmation) {
+            message.textContent = "Veuillez remplir tous les champs.";
+            return;
+        }
+
+        if (nouveau.length < 8) {
+            message.textContent = "Le nouveau mot de passe doit contenir au moins 8 caractères.";
+            return;
+        }
+
+        if (nouveau !== confirmation) {
+            message.textContent = "Les deux nouveaux mots de passe ne correspondent pas.";
+            return;
+        }
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user || !userData.user.email) {
+            message.textContent = "Impossible de vérifier votre compte.";
+            return;
+        }
+
+        const { error: connexionError } =
+            await supabaseClient.auth.signInWithPassword({
+                email: userData.user.email,
+                password: ancien
+            });
+
+        if (connexionError) {
+            message.textContent = "Ancien mot de passe incorrect.";
+            return;
+        }
+
+        const { error } = await supabaseClient.auth.updateUser({
+            password: nouveau
+        });
+
+        if (error) {
+            message.textContent = "Erreur : " + error.message;
+            return;
+        }
+
+        message.textContent = "Mot de passe modifié avec succès.";
+
+        document.getElementById("ancienMotDePasse").value = "";
+        document.getElementById("nouveauMotDePasse").value = "";
+        document.getElementById("confirmerMotDePasse").value = "";
+    });
+}

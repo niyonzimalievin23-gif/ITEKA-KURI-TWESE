@@ -4,6 +4,17 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_ANON_KEY
 );
 
+// ==========================================
+// IDENTIFIANT UNIQUE DU NAVIGATEUR
+// ==========================================
+
+let deviceId = localStorage.getItem("device_id");
+
+if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem("device_id", deviceId);
+}
+
 const loginForm = document.getElementById("loginForm");
 const identificationForm = document.getElementById("identificationForm");
 

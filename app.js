@@ -10,11 +10,10 @@ const supabaseClient = window.supabase.createClient(
 
 let deviceId = localStorage.getItem("device_id");
 
-if (!deviceId) {
+if (!deviceId || deviceId.length < 20) {
     deviceId = crypto.randomUUID();
     localStorage.setItem("device_id", deviceId);
 }
-
 const loginForm = document.getElementById("loginForm");
 const identificationForm = document.getElementById("identificationForm");
 

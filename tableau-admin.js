@@ -32,7 +32,8 @@ async function verifierAdmin() {
     }
 
     document.querySelector("main h3").textContent =
-        "Bienvenue Admin : " + admin.nom_complet;
+      // Charger les demandes des appareils
+    await chargerDemandesAppareilsAdmin();      "Bienvenue Admin : " + admin.nom_complet;
 }
 
 verifierAdmin();

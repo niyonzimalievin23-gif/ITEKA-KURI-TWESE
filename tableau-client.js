@@ -12,6 +12,77 @@ const supabaseClient = window.supabase.createClient(
     }
 );
 
+// ==========================================
+// DECONNEXION AUTOMATIQUE APRES 5 MINUTES
+// D'INACTIVITE
+// ==========================================
+
+const DELAI_INACTIVITE = 5 * 60 * 1000;
+let minuterieInactivite;
+
+function reinitialiserMinuterieInactivite() {
+
+    sessionStorage.setItem(
+        "iteka_derniere_activite",
+        Date.now().toString()
+    );
+
+    clearTimeout(minuterieInactivite);
+
+    minuterieInactivite = setTimeout(async function() {
+
+        await supabaseClient.auth.signOut();
+
+        sessionStorage.removeItem("iteka_derniere_activite");
+
+        alert("Votre session a expiré après 5 minutes d'inactivité.");
+
+        window.location.href = "Connexion.html";
+
+    }, DELAI_INACTIVITE);
+}
+
+const derniereActivite = Number(
+    sessionStorage.getItem("iteka_derniere_activite")
+);
+
+if (
+    derniereActivite &&
+    Date.now() - derniereActivite >= DELAI_INACTIVITE
+) {
+    supabaseClient.auth.signOut().then(function() {
+        sessionStorage.removeItem("iteka_derniere_activite");
+        window.location.href = "Connexion.html";
+    });
+
+} else {
+
+    if (!derniereActivite) {
+        sessionStorage.setItem(
+            "iteka_derniere_activite",
+            Date.now().toString()
+        );
+    }
+
+    reinitialiserMinuterieInactivite();
+
+    [
+        "mousemove",
+        "mousedown",
+        "keydown",
+        "scroll",
+        "touchstart",
+        "click"
+    ].forEach(function(evenement) {
+
+        window.addEventListener(
+            evenement,
+            reinitialiserMinuterieInactivite
+        );
+
+    });
+}
+
 // ======================================
 // KUGENZURA KO CLIENT YINJIYE
 // ======================================

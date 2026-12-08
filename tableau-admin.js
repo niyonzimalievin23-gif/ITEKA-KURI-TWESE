@@ -904,6 +904,10 @@ boutonsNavigationAdmin.forEach(function(bouton) {
 if (sectionChoisie === "sectionParametresAdmin") {
     chargerParametresAdmin();
 }
+
+if (sectionChoisie === "sectionStockageAdmin") {
+    chargerStockageAdmin();
+}
         boutonsNavigationAdmin.forEach(function(b) {
             b.classList.remove("actif");
         });

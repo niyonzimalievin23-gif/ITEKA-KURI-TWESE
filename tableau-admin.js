@@ -2493,3 +2493,79 @@ async function traiterDemandeAppareilAdmin(id, approuver) {
 
     chargerDemandesAppareilsAdmin();
 }
+
+// ==========================================
+// SURVEILLANCE DU STOCKAGE SUPABASE
+// ==========================================
+
+async function chargerStockageAdmin() {
+
+    const zone = document.getElementById("tailleDatabase");
+    const barre = document.getElementById("barreStockage");
+    const pourcentage = document.getElementById("pourcentageStockage");
+    const disponible = document.getElementById("stockageDisponible");
+    const message = document.getElementById("messageStockage");
+
+    if (!zone || !barre || !pourcentage || !disponible || !message) {
+        return;
+    }
+
+    zone.textContent = "Chargement...";
+    message.textContent = "";
+
+    const { data, error } = await supabaseClient.rpc(
+        "obtenir_taille_database_admin"
+    );
+
+    if (error) {
+        zone.textContent = "Erreur de chargement.";
+        message.textContent = error.message;
+        return;
+    }
+
+    const octets = Number(data);
+    const megaOctets = octets / (1024 * 1024);
+
+    // Quota indicatif de 500 MB
+    const quota = 500;
+    const utilise = (megaOctets / quota) * 100;
+    const restant = Math.max(0, quota - megaOctets);
+
+    zone.textContent =
+        "Taille utilisée : " + megaOctets.toFixed(2) + " MB";
+
+    pourcentage.textContent =
+        utilise.toFixed(2) + " % utilisé (estimation)";
+
+    disponible.textContent =
+        "Espace restant estimé : " + restant.toFixed(2) + " MB";
+
+    barre.style.width = Math.min(utilise, 100) + "%";
+
+    if (utilise >= 90) {
+        barre.style.background = "red";
+    } else if (utilise >= 70) {
+        barre.style.background = "orange";
+    } else {
+        barre.style.background = "green";
+    }
+}
+
+
+// Actualiser manuellement
+const boutonActualiserStockage =
+    document.getElementById("btnActualiserStockage");
+
+if (boutonActualiserStockage) {
+    boutonActualiserStockage.addEventListener("click", function() {
+        chargerStockageAdmin();
+    });
+}
+
+
+// Actualiser automatiquement chaque minute
+chargerStockageAdmin();
+
+setInterval(function() {
+    chargerStockageAdmin();
+}, 60000);

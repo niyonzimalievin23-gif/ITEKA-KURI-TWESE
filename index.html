@@ -81,6 +81,18 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="app.js"></script>
-
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(function(registration) {
+                console.log("Service Worker actif :", registration.scope);
+            })
+            .catch(function(error) {
+                console.error("Erreur Service Worker :", error);
+            });
+    });
+}
+</script>
 </body>
 </html>

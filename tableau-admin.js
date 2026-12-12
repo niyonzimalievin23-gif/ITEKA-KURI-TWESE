@@ -2579,7 +2579,11 @@ Actualiser automatiquement chaque minute
 if (navigator.onLine) {
     chargerStockageAdmin();
 }
-
 setInterval(function() {
-    chargerStockageAdmin();
+    if (navigator.onLine) {
+        chargerStockageAdmin();
+    }
 }, 60000);
+window.addEventListener("online", function() {
+    chargerStockageAdmin();
+});

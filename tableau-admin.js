@@ -2566,10 +2566,16 @@ const boutonActualiserStockage =
 
 if (boutonActualiserStockage) {
     boutonActualiserStockage.addEventListener("click", function() {
+
+        if (!navigator.onLine) {
+            alert("Internet ntiriho. Ntibishoboka gusubiramwo amakuru ya stockage.");
+            return;
+        }
+
         chargerStockageAdmin();
     });
 }
-// Actualiser automatiquement chaque minute
+Actualiser automatiquement chaque minute
 if (navigator.onLine) {
     chargerStockageAdmin();
 }

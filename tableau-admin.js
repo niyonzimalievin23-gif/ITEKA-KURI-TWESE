@@ -107,10 +107,14 @@ async function verifierAdmin() {
         window.location.href = "Connexion.html";
         return;
     }
+const titreAdmin = document.querySelector("main h3");
 
-    document.querySelector("main h3").textContent =
-      // Charger les demandes des appareils
-    await chargerDemandesAppareilsAdmin();      "Bienvenue Admin : " + admin.nom_complet;
+if (titreAdmin) {
+    titreAdmin.textContent =
+        "Bienvenue Admin : " + admin.nom_complet;
+}
+
+await chargerDemandesAppareilsAdmin();
 }
 
 verifierAdmin();

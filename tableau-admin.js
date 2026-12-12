@@ -2569,10 +2569,10 @@ if (boutonActualiserStockage) {
         chargerStockageAdmin();
     });
 }
-
-
 // Actualiser automatiquement chaque minute
-chargerStockageAdmin();
+if (navigator.onLine) {
+    chargerStockageAdmin();
+}
 
 setInterval(function() {
     chargerStockageAdmin();

@@ -467,7 +467,6 @@ if (!agentConnecte || !agentConnecte.id) {
         document.getElementById("clientEpargne").value = "";
 
         return;
-
     } catch (erreur) {
         alert("Ntibishobotse kubika igikorwa offline : " + erreur.message);
         return;

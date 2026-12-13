@@ -85,6 +85,29 @@ if (
 let agentConnecte = null;
 async function verifierAgent() {
 
+    // KUGENZURA INTERNET
+    if (!navigator.onLine) {
+
+        const agentSauvegarde =
+            await window.ItekaOffline.lireDonneesOffline(
+                "agentConnecte"
+            );
+
+        if (!agentSauvegarde || !agentSauvegarde.id) {
+            alert("Aucun profil Agent sauvegardé sur cet appareil.");
+            window.location.href = "Connexion.html";
+            return;
+        }
+
+        agentConnecte = agentSauvegarde;
+
+        document.querySelector("main h3").textContent =
+            "Bienvenue Agent : " + agentConnecte.nom_complet;
+
+        return;
+    }
+
+    // KUGENZURA AGENT KURI SUPABASE
     const { data: userData, error: userError } =
         await supabaseClient.auth.getUser();
 
@@ -109,17 +132,19 @@ async function verifierAgent() {
         window.location.href = "Connexion.html";
         return;
     }
-agentConnecte = agent;
+
+    agentConnecte = agent;
+
     await window.ItekaOffline.sauvegarderDonneesOffline(
-    "agentConnecte",
-    agent
-);
+        "agentConnecte",
+        agent
+    );
+
     document.querySelector("main h3").textContent =
         "Bienvenue Agent : " + agent.nom_complet;
 }
 
 verifierAgent();
-
 document.getElementById("btnDeconnexion").addEventListener("click", async function() {
     const { error } = await supabaseClient.auth.signOut();
 

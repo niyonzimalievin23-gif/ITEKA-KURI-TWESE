@@ -82,7 +82,7 @@ if (
 
     });
 }
-
+let agentConnecte = null;
 async function verifierAgent() {
 
     const { data: userData, error: userError } =
@@ -109,7 +109,7 @@ async function verifierAgent() {
         window.location.href = "Connexion.html";
         return;
     }
-
+agentConnecte = agent;
     document.querySelector("main h3").textContent =
         "Bienvenue Agent : " + agent.nom_complet;
 }

@@ -139,7 +139,7 @@ async function verifierAgent() {
         "agentConnecte",
         agent
     );
-
+await synchroniserOperationsEnAttente();
     document.querySelector("main h3").textContent =
         "Bienvenue Agent : " + agent.nom_complet;
 }

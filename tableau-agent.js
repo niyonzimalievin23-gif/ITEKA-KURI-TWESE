@@ -110,6 +110,10 @@ async function verifierAgent() {
         return;
     }
 agentConnecte = agent;
+    await window.ItekaOffline.sauvegarderDonneesOffline(
+    "agentConnecte",
+    agent
+);
     document.querySelector("main h3").textContent =
         "Bienvenue Agent : " + agent.nom_complet;
 }

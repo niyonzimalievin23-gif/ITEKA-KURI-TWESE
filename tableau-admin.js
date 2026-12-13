@@ -2291,6 +2291,14 @@ async function chargerParametresAdmin() {
 
     calculerCommissionCaisseGenerale();
 }
+document.getElementById("commissionAgentExpediteur")
+    .addEventListener("input", calculerCommissionCaisseGenerale);
+
+document.getElementById("commissionAgentBeneficiaire")
+    .addEventListener("input", calculerCommissionCaisseGenerale);
+
+document.getElementById("commissionAdmin")
+    .addEventListener("input", calculerCommissionCaisseGenerale);
 // ==================================
 // CALCUL COMMISSION CAISSE GENERALE
 // ==================================

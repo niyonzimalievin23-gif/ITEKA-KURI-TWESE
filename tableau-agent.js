@@ -381,7 +381,6 @@ document.getElementById("rechercheClient").addEventListener("input", function() 
                 : "none";
     });
 });
-
 // ======================================
 // CHARGER LES CLIENTS POUR EPARGNE
 // ======================================
@@ -392,42 +391,83 @@ async function chargerClientsEpargne() {
 
     select.innerHTML = '<option value="">Chargement des Clients...</option>';
 
-    const { data: userData, error: userError } =
-        await supabaseClient.auth.getUser();
+    let clients = [];
 
-    if (userError || !userData.user) {
-        select.innerHTML = '<option value="">Utilisateur non connecté</option>';
-        return;
+    // MODE SANS INTERNET
+    if (!navigator.onLine) {
+
+        const agentSauvegarde =
+            await window.ItekaOffline.lireDonneesOffline(
+                "agentConnecte"
+            );
+
+        if (!agentSauvegarde || !agentSauvegarde.id) {
+            select.innerHTML = '<option value="">Agent introuvable</option>';
+            return;
+        }
+
+        const clientsSauvegardes =
+            await window.ItekaOffline.lireDonneesOffline(
+                "clientsEpargne"
+            );
+
+        if (!clientsSauvegardes) {
+            select.innerHTML = '<option value="">Clients non disponibles hors ligne</option>';
+            return;
+        }
+
+        clients = clientsSauvegardes;
+
+    } else {
+
+        // MODE AVEC INTERNET
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            select.innerHTML = '<option value="">Utilisateur non connecté</option>';
+            return;
+        }
+
+        const { data: agent, error: agentError } =
+            await supabaseClient
+                .from("agents")
+                .select("id")
+                .eq("auth_user_id", userData.user.id)
+                .eq("actif", true)
+                .maybeSingle();
+
+        if (agentError || !agent) {
+            select.innerHTML = '<option value="">Agent introuvable</option>';
+            return;
+        }
+
+        const { data: donneesClients, error } =
+            await supabaseClient
+                .from("clients")
+                .select("id, nom_complet")
+                .eq("agent_id", agent.id)
+                .eq("actif", true)
+                .order("nom_complet", { ascending: true });
+
+        if (error) {
+            select.innerHTML = '<option value="">Erreur de chargement</option>';
+            alert("Erreur Clients : " + error.message);
+            return;
+        }
+
+        clients = donneesClients || [];
+
+        await window.ItekaOffline.sauvegarderDonneesOffline(
+            "clientsEpargne",
+            clients
+        );
     }
 
-    const { data: agent, error: agentError } = await supabaseClient
-        .from("agents")
-        .select("id")
-        .eq("auth_user_id", userData.user.id)
-        .eq("actif", true)
-        .maybeSingle();
-
-    if (agentError || !agent) {
-        select.innerHTML = '<option value="">Agent introuvable</option>';
-        return;
-    }
-
-    const { data: clients, error } = await supabaseClient
-        .from("clients")
-        .select("id, nom_complet")
-        .eq("agent_id", agent.id)
-        .eq("actif", true)
-        .order("nom_complet", { ascending: true });
-
-    if (error) {
-        select.innerHTML = '<option value="">Erreur de chargement</option>';
-        alert("Erreur Clients : " + error.message);
-        return;
-    }
-
+    // AFFICHER LES CLIENTS
     select.innerHTML = '<option value="">Sélectionner un Client</option>';
 
-    (clients || []).forEach(function(client) {
+    clients.forEach(function(client) {
         const option = document.createElement("option");
         option.value = client.id;
         option.textContent = client.nom_complet;
@@ -436,7 +476,6 @@ async function chargerClientsEpargne() {
 }
 
 chargerClientsEpargne();
-
  
 // ======================================
 // ENREGISTRER UNE OPERATION EPARGNE

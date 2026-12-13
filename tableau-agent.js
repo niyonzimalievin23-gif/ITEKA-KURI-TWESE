@@ -426,7 +426,10 @@ document.getElementById("btnEnregistrerEpargne")
         alert("Veuillez remplir tous les champs obligatoires.");
         return;
     }
-
+if (!agentConnecte || !agentConnecte.id) {
+    alert("Profil Agent introuvable. Veuillez vous reconnecter.");
+    return;
+}
     if (!["DEPOT", "RETRAIT"].includes(typeOperation)) {
         alert("Type d'opération invalide.");
         return;

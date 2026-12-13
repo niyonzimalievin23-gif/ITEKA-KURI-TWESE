@@ -2575,7 +2575,7 @@ if (boutonActualiserStockage) {
         chargerStockageAdmin();
     });
 }
-Actualiser automatiquement chaque minute
+// Actualiser automatiquement chaque minute
 if (navigator.onLine) {
     chargerStockageAdmin();
 }

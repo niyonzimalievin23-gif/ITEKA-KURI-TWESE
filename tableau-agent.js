@@ -435,13 +435,7 @@ if (!agentConnecte || !agentConnecte.id) {
         return;
     }
 
-    const { data: userData, error: userError } =
-        await supabaseClient.auth.getUser();
-
-    if (userError || !userData.user) {
-        alert("Veuillez vous reconnecter.");
-        return;
-    }
+    
 
     // Appeler la fonction sécurisée de Supabase
     if (!navigator.onLine) {
@@ -472,6 +466,13 @@ if (!agentConnecte || !agentConnecte.id) {
         return;
     }
 }
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        alert("Veuillez vous reconnecter.");
+        return;
+    }
     const { data: resultat, error } = await supabaseClient.rpc(
         "effectuer_operation_epargne",
         {

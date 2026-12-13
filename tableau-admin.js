@@ -2258,23 +2258,28 @@ if (btnExporterOperations) {
 
 }
 // ==================================
-// PARAMETRES DES FRAIS - ADMIN
+// CALCUL COMMISSION CAISSE GENERALE
 // ==================================
 
-async function chargerParametresAdmin() {
+function calculerCommissionCaisseGenerale() {
 
-    const { data, error } = await supabaseClient
-        .from("parametres")
-        .select("*")
-        .eq("id", 1)
-        .single();
+    const expediteur = Number(
+        document.getElementById("commissionAgentExpediteur").value
+    );
 
-    if (error) {
-        document.getElementById("messageParametres").textContent =
-            "Erreur : " + error.message;
-        return;
-    }
+    const beneficiaire = Number(
+        document.getElementById("commissionAgentBeneficiaire").value
+    );
 
+    const admin = Number(
+        document.getElementById("commissionAdmin").value
+    );
+
+    const caisse = 100 - expediteur - beneficiaire - admin;
+
+    document.getElementById("commissionCaisseGenerale").value =
+        caisse.toFixed(2);
+}
     document.getElementById("fraisInscription").value =
         data.frais_inscription;
 

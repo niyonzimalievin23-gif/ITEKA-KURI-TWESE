@@ -2258,49 +2258,53 @@ if (btnExporterOperations) {
 
 }
 // ==================================
+// CHARGER PARAMETRES ADMIN
+// ==================================
+
+async function chargerParametresAdmin() {
+
+    const { data, error } = await supabaseClient
+        .from("parametres")
+        .select("*")
+        .eq("id", 1)
+        .single();
+
+    if (error) {
+        document.getElementById("messageParametres").textContent =
+            "Erreur : " + error.message;
+        return;
+    }
+
+    document.getElementById("fraisInscription").value = data.frais_inscription;
+    document.getElementById("fraisRetrait").value = data.frais_retrait;
+    document.getElementById("fraisCredit").value = data.frais_credit;
+    document.getElementById("fraisTenueCompte").value = data.frais_tenue_compte;
+    document.getElementById("fraisTransfert").value = data.frais_transfert;
+    document.getElementById("tauxAmende").value = data.taux_amende;
+    document.getElementById("tauxInteretRetard").value = data.taux_interet_retard;
+    document.getElementById("jourEcheance").value = data.jour_echeance;
+
+    document.getElementById("fraisTransfertPourcentage").value = data.frais_transfert_pourcentage;
+    document.getElementById("commissionAgentExpediteur").value = data.commission_agent_expediteur;
+    document.getElementById("commissionAgentBeneficiaire").value = data.commission_agent_beneficiaire;
+    document.getElementById("commissionAdmin").value = data.commission_admin;
+
+    calculerCommissionCaisseGenerale();
+}
+// ==================================
 // CALCUL COMMISSION CAISSE GENERALE
 // ==================================
 
 function calculerCommissionCaisseGenerale() {
 
-    const expediteur = Number(
-        document.getElementById("commissionAgentExpediteur").value
-    );
-
-    const beneficiaire = Number(
-        document.getElementById("commissionAgentBeneficiaire").value
-    );
-
-    const admin = Number(
-        document.getElementById("commissionAdmin").value
-    );
+    const expediteur = Number(document.getElementById("commissionAgentExpediteur").value);
+    const beneficiaire = Number(document.getElementById("commissionAgentBeneficiaire").value);
+    const admin = Number(document.getElementById("commissionAdmin").value);
 
     const caisse = 100 - expediteur - beneficiaire - admin;
 
     document.getElementById("commissionCaisseGenerale").value =
         caisse.toFixed(2);
-}
-    document.getElementById("fraisInscription").value =
-        data.frais_inscription;
-
-    document.getElementById("fraisRetrait").value =
-        data.frais_retrait;
-
-    document.getElementById("fraisCredit").value =
-        data.frais_credit;
-
-    document.getElementById("fraisTenueCompte").value =
-        data.frais_tenue_compte;
-
-   document.getElementById("fraisTransfert").value =
-    data.frais_transfert;
-
-document.getElementById("tauxAmende").value =
-    data.taux_amende;
-	document.getElementById("tauxInteretRetard").value =
-    data.taux_interet_retard;
-	document.getElementById("jourEcheance").value =
-    data.jour_echeance;
 }
 // ==================================
 // ENREGISTREMENT DES PARAMETRES

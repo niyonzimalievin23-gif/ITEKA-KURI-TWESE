@@ -2314,6 +2314,7 @@ function calculerCommissionCaisseGenerale() {
     document.getElementById("commissionCaisseGenerale").value =
         caisse.toFixed(2);
 }
+
 // ==================================
 // ENREGISTREMENT DES PARAMETRES
 // ==================================
@@ -2325,53 +2326,35 @@ const btnEnregistrerParametres = document.getElementById(
 if (btnEnregistrerParametres) {
 
     btnEnregistrerParametres.addEventListener("click", async function() {
-alert("Bouton Enregistrer fonctionne !");
-        const fraisInscription = Number(
-            document.getElementById("fraisInscription").value
-        );
 
-        const fraisRetrait = Number(
-            document.getElementById("fraisRetrait").value
-        );
-
-        const fraisCredit = Number(
-            document.getElementById("fraisCredit").value
-        );
-
-        const fraisTenueCompte = Number(
-            document.getElementById("fraisTenueCompte").value
-        );
-
-        const fraisTransfert = Number(
-            document.getElementById("fraisTransfert").value
-        );
-const tauxAmende = Number(
-    document.getElementById("tauxAmende").value
-);
-const tauxInteretRetard = Number(
-    document.getElementById("tauxInteretRetard").value
-);
-		const jourEcheance = Number(
-    document.getElementById("jourEcheance").value
-);
         const message = document.getElementById("messageParametres");
-if (!Number.isFinite(tauxAmende) || tauxAmende < 0 || tauxAmende > 100) {
-    message.textContent = "Veuillez entrer un taux d'amende valide (0 à 100).";
-    return;
-}
-		if (
-    !Number.isFinite(tauxInteretRetard) ||
-    tauxInteretRetard < 0 ||
-    tauxInteretRetard > 100
-) {
-    message.textContent =
-        "Veuillez entrer un taux d'intérêt de retard valide (0 à 100).";
-    return;
-}
-if (!Number.isInteger(jourEcheance) || jourEcheance < 1 || jourEcheance > 31) {
-    message.textContent = "Veuillez entrer un jour d'échéance valide (1 à 31).";
-    return;
-}
+
+        const fraisInscription = Number(document.getElementById("fraisInscription").value);
+        const fraisRetrait = Number(document.getElementById("fraisRetrait").value);
+        const fraisCredit = Number(document.getElementById("fraisCredit").value);
+        const fraisTenueCompte = Number(document.getElementById("fraisTenueCompte").value);
+        const fraisTransfert = Number(document.getElementById("fraisTransfert").value);
+
+        const tauxAmende = Number(document.getElementById("tauxAmende").value);
+        const tauxInteretRetard = Number(document.getElementById("tauxInteretRetard").value);
+        const jourEcheance = Number(document.getElementById("jourEcheance").value);
+
+        const fraisTransfertPourcentage = Number(
+            document.getElementById("fraisTransfertPourcentage").value
+        );
+
+        const commissionAgentExpediteur = Number(
+            document.getElementById("commissionAgentExpediteur").value
+        );
+
+        const commissionAgentBeneficiaire = Number(
+            document.getElementById("commissionAgentBeneficiaire").value
+        );
+
+        const commissionAdmin = Number(
+            document.getElementById("commissionAdmin").value
+        );
+
         const frais = [
             fraisInscription,
             fraisRetrait,
@@ -2380,44 +2363,108 @@ if (!Number.isInteger(jourEcheance) || jourEcheance < 1 || jourEcheance > 31) {
             fraisTransfert
         ];
 
-        if (frais.some(montant => !Number.isFinite(montant) || montant < 0)) {
+        if (frais.some(v => !Number.isFinite(v) || v < 0)) {
             message.textContent = "Veuillez entrer des montants valides.";
             return;
         }
 
-        const { error } = await supabaseClient
-            .from("parametres")
-            .update({
-                frais_inscription: fraisInscription,
-                frais_retrait: fraisRetrait,
-                frais_credit: fraisCredit,
-                frais_tenue_compte: fraisTenueCompte,
-               frais_transfert: fraisTransfert,
-taux_amende: tauxAmende,
-jour_echeance: jourEcheance,
-			taux_interet_retard: tauxInteretRetard,
-date_modification: new Date().toISOString()
-            })
-            .eq("id", 1);
-
-        if (error) {
-            message.textContent = "Erreur : " + error.message;
+        if (!Number.isFinite(tauxAmende) || tauxAmende < 0 || tauxAmende > 100) {
+            message.textContent = "Veuillez entrer un taux d'amende valide (0 à 100).";
             return;
         }
-const { error: erreurEcheances } = await supabaseClient
-    .rpc("modifier_echeances_non_payees");
 
-if (erreurEcheances) {
-    message.textContent =
-        "Paramètres enregistrés, mais erreur de modification des échéances : " +
-        erreurEcheances.message;
-    return;
-}
-        message.textContent = "Paramètres enregistrés avec succès.";
+        if (!Number.isFinite(tauxInteretRetard) || tauxInteretRetard < 0 || tauxInteretRetard > 100) {
+            message.textContent = "Veuillez entrer un taux d'intérêt de retard valide (0 à 100).";
+            return;
+        }
+
+        if (!Number.isInteger(jourEcheance) || jourEcheance < 1 || jourEcheance > 31) {
+            message.textContent = "Veuillez entrer un jour d'échéance valide (1 à 31).";
+            return;
+        }
+
+        if (!Number.isFinite(fraisTransfertPourcentage) ||
+            fraisTransfertPourcentage < 0 || fraisTransfertPourcentage > 100) {
+            message.textContent = "Veuillez entrer un frais de transfert valide (0 à 100).";
+            return;
+        }
+
+        const commissions = [
+            commissionAgentExpediteur,
+            commissionAgentBeneficiaire,
+            commissionAdmin
+        ];
+
+        if (commissions.some(v => !Number.isFinite(v) || v < 0 || v > 100)) {
+            message.textContent = "Veuillez entrer des commissions valides (0 à 100).";
+            return;
+        }
+
+        const totalCommissions = commissions.reduce((total, v) => total + v, 0);
+
+        if (totalCommissions > 100) {
+            message.textContent = "Le total des commissions ne peut pas dépasser 100%.";
+            return;
+        }
+
+        btnEnregistrerParametres.disabled = true;
+        message.textContent = "Enregistrement en cours...";
+
+        try {
+
+            const { error } = await supabaseClient
+                .from("parametres")
+                .update({
+                    frais_inscription: fraisInscription,
+                    frais_retrait: fraisRetrait,
+                    frais_credit: fraisCredit,
+                    frais_tenue_compte: fraisTenueCompte,
+                    frais_transfert: fraisTransfert,
+
+                    taux_amende: tauxAmende,
+                    taux_interet_retard: tauxInteretRetard,
+                    jour_echeance: jourEcheance,
+
+                    frais_transfert_pourcentage: fraisTransfertPourcentage,
+                    commission_agent_expediteur: commissionAgentExpediteur,
+                    commission_agent_beneficiaire: commissionAgentBeneficiaire,
+                    commission_admin: commissionAdmin,
+
+                    date_modification: new Date().toISOString()
+                })
+                .eq("id", 1);
+
+            if (error) {
+                message.textContent = "Erreur : " + error.message;
+                return;
+            }
+
+            const { error: erreurEcheances } = await supabaseClient
+                .rpc("modifier_echeances_non_payees");
+
+            if (erreurEcheances) {
+                message.textContent =
+                    "Paramètres enregistrés, mais erreur de modification des échéances : " +
+                    erreurEcheances.message;
+                return;
+            }
+
+            await chargerParametresAdmin();
+
+            message.textContent = "Paramètres enregistrés avec succès.";
+
+        } catch (error) {
+
+            message.textContent = "Erreur : " + error.message;
+
+        } finally {
+
+            btnEnregistrerParametres.disabled = false;
+        }
     });
-
 }
-// ==========================================
+
+// ===============================
 // GESTION DES DEMANDES D'AUTORISATION
 // DES APPAREILS
 // ==========================================

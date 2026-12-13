@@ -1556,3 +1556,84 @@ echeances.forEach(function(echeance) {
     zone.appendChild(bloc);
 });
 });
+
+// ==========================================
+// SYNCHRONISER LES OPERATIONS EN ATTENTE
+// ==========================================
+
+async function synchroniserOperationsEnAttente() {
+
+    if (!navigator.onLine) return;
+
+    if (!agentConnecte || !agentConnecte.id) return;
+
+    try {
+
+        const operations =
+            await window.ItekaOffline.lireOperationsEnAttente(
+                agentConnecte.id
+            );
+
+        if (!operations || operations.length === 0) return;
+
+        let nombreSynchronise = 0;
+
+        for (const operation of operations) {
+
+            if (operation.type !== "EPARGNE") continue;
+
+            const donnees = operation.donnees;
+
+            const { data: resultat, error } =
+                await supabaseClient.rpc(
+                    "effectuer_operation_epargne_offline",
+                    {
+                        p_operation_id: operation.operation_id,
+                        p_client_id: donnees.client_id,
+                        p_type_operation: donnees.type_operation,
+                        p_montant: donnees.montant,
+                        p_date_operation: donnees.date_operation,
+                        p_observation: donnees.observation
+                    }
+                );
+
+            if (error) {
+                console.error(
+                    "Erreur synchronisation :",
+                    error.message
+                );
+                break;
+            }
+
+            if (!resultat || !resultat.success) {
+                console.error("Opération non confirmée.");
+                break;
+            }
+
+            await window.ItekaOffline.supprimerOperationSynchronisee(
+                operation.operation_id
+            );
+
+            nombreSynchronise++;
+        }
+
+        if (nombreSynchronise > 0) {
+            alert(
+                nombreSynchronise +
+                " opération(s) synchronisée(s) avec succès !"
+            );
+        }
+
+    } catch (erreur) {
+
+        console.error(
+            "Erreur synchronisation offline :",
+            erreur.message
+        );
+    }
+}
+
+// Internet igarutse
+window.addEventListener("online", function() {
+    synchroniserOperationsEnAttente();
+});

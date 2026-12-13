@@ -444,6 +444,35 @@ if (!agentConnecte || !agentConnecte.id) {
     }
 
     // Appeler la fonction sécurisée de Supabase
+    if (!navigator.onLine) {
+    try {
+        await window.ItekaOffline.sauvegarderOperationEnAttente(
+            agentConnecte.id,
+            "EPARGNE",
+            {
+                client_id: clientId,
+                type_operation: typeOperation,
+                montant: montant,
+                date_operation: dateOperation,
+                observation: observation || null
+            }
+        );
+
+        alert("Internet ntihari. Igikorwa cabitswe kuri telefone kandi kizorungikwa internet igarutse.");
+
+        document.getElementById("montantEpargne").value = "";
+        document.getElementById("dateEpargne").value = "";
+        document.getElementById("observationEpargne").value = "";
+        document.getElementById("typeOperationEpargne").value = "";
+        document.getElementById("clientEpargne").value = "";
+
+        return;
+
+    } catch (erreur) {
+        alert("Ntibishobotse kubika igikorwa offline : " + erreur.message);
+        return;
+    }
+}
     const { data: resultat, error } = await supabaseClient.rpc(
         "effectuer_operation_epargne",
         {

@@ -885,7 +885,8 @@ const sectionsAdmin = [
       "sectionRapportsAdmin",
     "sectionQuestionsVisiteurs",
   "sectionParametresAdmin",
-"sectionStockageAdmin"
+"sectionStockageAdmin",
+"sectionAppareilsAdmin"	
 ];
 
 // Cacher toutes les sections au démarrage

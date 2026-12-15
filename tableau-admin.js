@@ -890,7 +890,11 @@ const sectionsAdmin = [
 
 // Cacher toutes les sections au démarrage
 sectionsAdmin.forEach(function(id) {
-    document.getElementById(id).style.display = "none";
+    const section = document.getElementById(id);
+
+    if (section) {
+        section.style.display = "none";
+    }
 });
 
 // Navigation entre les modules

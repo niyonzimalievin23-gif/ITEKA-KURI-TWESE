@@ -537,9 +537,29 @@ await window.ItekaOffline.sauvegarderOperationEnAttente(
 
 // Nimba internet ihari, tangura synchronization
 if (navigator.onLine) {
+
     await synchroniserOperationsEnAttente();
+
+    const operationsRestantes =
+        await window.ItekaOffline.lireOperationsEnAttente(
+            agentConnecte.id
+        );
+
+    const operationEncoreEnAttente =
+        operationsRestantes.some(
+            op => op.operation_id === operationId
+        );
+
+    if (operationEncoreEnAttente) {
+        alert("Igikorwa ntikirarangira. Ntugasubire kugikora. Kizogeragezwa kandi.");
+        return;
+    }
+
 } else {
+
     alert("Igikorwa cabitswe muri telefone. Kizorungikwa internet igarutse.");
+
+    operationEpargneIdEnCours = null;
 }
 
 // Gusukura formulaire

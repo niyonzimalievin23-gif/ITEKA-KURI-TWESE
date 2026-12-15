@@ -517,10 +517,8 @@ if (!agentConnecte || !agentConnecte.id) {
 
     
 
-    // Appeler la fonction sécurisée de Supabase
-    if (!navigator.onLine) {
-    try {
-      await window.ItekaOffline.sauvegarderOperationEnAttente(
+  // Banza ubike igikorwa muri telefone
+await window.ItekaOffline.sauvegarderOperationEnAttente(
     agentConnecte.id,
     "EPARGNE",
     {
@@ -533,74 +531,19 @@ if (!agentConnecte || !agentConnecte.id) {
     operationId
 );
 
-        alert("Internet ntihari. Igikorwa cabitswe kuri telefone kandi kizorungikwa internet igarutse.");
-
-        document.getElementById("montantEpargne").value = "";
-        document.getElementById("dateEpargne").value = "";
-        document.getElementById("observationEpargne").value = "";
-        document.getElementById("typeOperationEpargne").value = "";
-        document.getElementById("clientEpargne").value = "";
-
-        return;
-    } catch (erreur) {
-        alert("Ntibishobotse kubika igikorwa offline : " + erreur.message);
-        return;
-    }
+// Nimba internet ihari, tangura synchronization
+if (navigator.onLine) {
+    await synchroniserOperationsEnAttente();
+} else {
+    alert("Igikorwa cabitswe muri telefone. Kizorungikwa internet igarutse.");
 }
-    const { data: userData, error: userError } =
-        await supabaseClient.auth.getUser();
 
-    if (userError || !userData.user) {
-        alert("Veuillez vous reconnecter.");
-        return;
-    }
-    const { data: resultat, error } = await supabaseClient.rpc(
-        "effectuer_operation_epargne",
-        {
-            p_operation_id: operationId,
-            p_client_id: clientId,
-            p_type_operation: typeOperation,
-            p_montant: montant,
-            p_date_operation: dateOperation,
-            p_observation: observation || null
-        }
-    );
-
-    if (error) {
-        alert("Erreur : " + error.message);
-        return;
-    }
-
-    if (!resultat || !resultat.success) {
-        alert("L'opération n'a pas pu être enregistrée.");
-        return;
-    }
-
-    if (Number(resultat.frais_coupe) > 0) {
-
-        alert(
-            "Opération enregistrée avec succès !\n\n" +
-            "Frais d'inscription prélevés : " +
-            resultat.frais_coupe + " BIF\n" +
-            "Nouveau solde : " +
-            resultat.solde + " BIF"
-        );
-
-    } else {
-
-        alert(
-            "Opération enregistrée avec succès !\n\n" +
-            "Solde disponible : " +
-            resultat.solde + " BIF"
-        );
-    }
-
-    document.getElementById("montantEpargne").value = "";
-    document.getElementById("dateEpargne").value = "";
-    document.getElementById("observationEpargne").value = "";
-    document.getElementById("typeOperationEpargne").value = "";
-       document.getElementById("clientEpargne").value = "";
-
+// Gusukura formulaire
+document.getElementById("montantEpargne").value = "";
+document.getElementById("dateEpargne").value = "";
+document.getElementById("observationEpargne").value = "";
+document.getElementById("typeOperationEpargne").value = "";
+document.getElementById("clientEpargne").value = "";
 } finally {
     enregistrementEpargneEnCours = false;
     bouton.disabled = false;

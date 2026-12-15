@@ -558,8 +558,7 @@ if (navigator.onLine) {
 } else {
 
     alert("Igikorwa cabitswe muri telefone. Kizorungikwa internet igarutse.");
-
-    operationEpargneIdEnCours = null;
+operationEpargneIdEnCours = null;
 }
 
 // Gusukura formulaire

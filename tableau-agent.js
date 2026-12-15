@@ -1561,14 +1561,21 @@ echeances.forEach(function(echeance) {
 // SYNCHRONISER LES OPERATIONS EN ATTENTE
 // ==========================================
 
+let synchronisationEnCours = false;
+
 async function synchroniserOperationsEnAttente() {
 
     if (!navigator.onLine) return;
-
     if (!agentConnecte || !agentConnecte.id) return;
 
-    try {
+    if (synchronisationEnCours) {
+        console.log("Synchronisation déjà en cours.");
+        return;
+    }
 
+    synchronisationEnCours = true;
+
+    try {
         const operations =
             await window.ItekaOffline.lireOperationsEnAttente(
                 agentConnecte.id
@@ -1580,6 +1587,7 @@ async function synchroniserOperationsEnAttente() {
 
         for (const operation of operations) {
 
+            if (!navigator.onLine) break;
             if (operation.type !== "EPARGNE") continue;
 
             const donnees = operation.donnees;
@@ -1598,10 +1606,7 @@ async function synchroniserOperationsEnAttente() {
                 );
 
             if (error) {
-                console.error(
-                    "Erreur synchronisation :",
-                    error.message
-                );
+                console.error("Erreur synchronisation :", error.message);
                 break;
             }
 
@@ -1618,21 +1623,15 @@ async function synchroniserOperationsEnAttente() {
         }
 
         if (nombreSynchronise > 0) {
-            alert(
-                nombreSynchronise +
-                " opération(s) synchronisée(s) avec succès !"
-            );
+            alert(nombreSynchronise + " opération(s) synchronisée(s) avec succès !");
         }
 
     } catch (erreur) {
-
-        console.error(
-            "Erreur synchronisation offline :",
-            erreur.message
-        );
+        console.error("Erreur synchronisation offline :", erreur.message);
+    } finally {
+        synchronisationEnCours = false;
     }
 }
-
 // Internet igarutse
 window.addEventListener("online", function() {
     synchroniserOperationsEnAttente();

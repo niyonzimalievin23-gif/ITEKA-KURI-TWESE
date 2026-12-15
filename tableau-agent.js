@@ -1583,7 +1583,9 @@ async function synchroniserOperationsEnAttente() {
             await window.ItekaOffline.supprimerOperationSynchronisee(
                 operation.operation_id
             );
-
+if (operation.operation_id === operationEpargneIdEnCours) {
+    operationEpargneIdEnCours = null;
+}
             nombreSynchronise++;
         }
 

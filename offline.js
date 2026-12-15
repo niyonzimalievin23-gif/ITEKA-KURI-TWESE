@@ -71,7 +71,7 @@ async function lireDonneesOffline(cle) {
 }
 
 // Kubika operation itarashikirizwa kuri Supabase
-async function sauvegarderOperationEnAttente(agentId, type, donnees) {
+async function sauvegarderOperationEnAttente(agentId, type, donnees, operationId) {
     if (!agentId || !type || !donnees) {
         throw new Error("Informations manquantes.");
     }
@@ -79,7 +79,7 @@ async function sauvegarderOperationEnAttente(agentId, type, donnees) {
     const db = await ouvrirBaseOffline();
 
     const operation = {
-        operation_id: crypto.randomUUID(),
+       operation_id: operationId,
         agent_id: agentId,
         type: type,
         donnees: donnees,

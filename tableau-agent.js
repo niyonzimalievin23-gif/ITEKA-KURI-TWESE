@@ -481,9 +481,21 @@ chargerClientsEpargne();
 // ENREGISTRER UNE OPERATION EPARGNE
 // ======================================
 
+let enregistrementEpargneEnCours = false;
+
 document.getElementById("btnEnregistrerEpargne")
 .addEventListener("click", async function() {
 
+    if (enregistrementEpargneEnCours) {
+        alert("Une opération est déjà en cours.");
+        return;
+    }
+
+    enregistrementEpargneEnCours = true;
+
+    const bouton = this;
+    bouton.disabled = true;
+try {
     const clientId = document.getElementById("clientEpargne").value;
     const typeOperation = document.getElementById("typeOperationEpargne").value;
     const montant = Number(document.getElementById("montantEpargne").value);
@@ -585,8 +597,12 @@ if (!agentConnecte || !agentConnecte.id) {
     document.getElementById("dateEpargne").value = "";
     document.getElementById("observationEpargne").value = "";
     document.getElementById("typeOperationEpargne").value = "";
-    document.getElementById("clientEpargne").value = "";
+       document.getElementById("clientEpargne").value = "";
 
+} finally {
+    enregistrementEpargneEnCours = false;
+    bouton.disabled = false;
+}
 });
 
 // ======================================

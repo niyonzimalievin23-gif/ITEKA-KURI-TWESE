@@ -534,7 +534,7 @@ await window.ItekaOffline.sauvegarderOperationEnAttente(
     },
     operationId
 );
-operationEpargneIdEnCours = null;
+
 // Nimba internet ihari, tangura synchronization
 if (navigator.onLine) {
     await synchroniserOperationsEnAttente();

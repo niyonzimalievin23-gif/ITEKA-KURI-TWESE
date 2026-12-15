@@ -908,7 +908,14 @@ boutonsNavigationAdmin.forEach(function(bouton) {
             document.getElementById(id).style.display = "none";
         });
 
-        document.getElementById(sectionChoisie).style.display = "block";
+const section = document.getElementById(sectionChoisie);
+
+if (!section) {
+    console.error("Section introuvable :", sectionChoisie);
+    return;
+}
+
+section.style.display = "block";
 if (sectionChoisie === "sectionParametresAdmin") {
     chargerParametresAdmin();
 }

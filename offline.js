@@ -93,7 +93,7 @@ async function sauvegarderOperationEnAttente(agentId, type, donnees, operationId
     return new Promise((resolve, reject) => {
         const transaction = db.transaction("operations", "readwrite");
 
-        transaction.objectStore("operations").add(operation);
+       transaction.objectStore("operations").put(operation);
 
         transaction.oncomplete = () => resolve(operation.operation_id);
         transaction.onerror = () => reject(transaction.error);

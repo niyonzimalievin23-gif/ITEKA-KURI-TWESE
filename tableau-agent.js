@@ -564,6 +564,7 @@ if (!agentConnecte || !agentConnecte.id) {
     const { data: resultat, error } = await supabaseClient.rpc(
         "effectuer_operation_epargne",
         {
+            p_operation_id: operationId,
             p_client_id: clientId,
             p_type_operation: typeOperation,
             p_montant: montant,

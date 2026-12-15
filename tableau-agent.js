@@ -532,13 +532,6 @@ if (!agentConnecte || !agentConnecte.id) {
     },
     operationId
 );
-                client_id: clientId,
-                type_operation: typeOperation,
-                montant: montant,
-                date_operation: dateOperation,
-                observation: observation || null
-            }
-        );
 
         alert("Internet ntihari. Igikorwa cabitswe kuri telefone kandi kizorungikwa internet igarutse.");
 

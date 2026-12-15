@@ -72,6 +72,9 @@ async function lireDonneesOffline(cle) {
 
 // Kubika operation itarashikirizwa kuri Supabase
 async function sauvegarderOperationEnAttente(agentId, type, donnees, operationId) {
+        if (!operationId) {
+        throw new Error("Identifiant de l'opération manquant.");
+    }
     if (!agentId || !type || !donnees) {
         throw new Error("Informations manquantes.");
     }

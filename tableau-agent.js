@@ -482,7 +482,7 @@ chargerClientsEpargne();
 // ======================================
 
 let enregistrementEpargneEnCours = false;
-
+let operationEpargneIdEnCours = null;
 document.getElementById("btnEnregistrerEpargne")
 .addEventListener("click", async function() {
 
@@ -501,7 +501,11 @@ try {
     const montant = Number(document.getElementById("montantEpargne").value);
     const dateOperation = document.getElementById("dateEpargne").value;
     const observation = document.getElementById("observationEpargne").value;
-const operationId = crypto.randomUUID();
+if (!operationEpargneIdEnCours) {
+    operationEpargneIdEnCours = crypto.randomUUID();
+}
+
+const operationId = operationEpargneIdEnCours;
     if (!clientId || !typeOperation || !montant || montant <= 0 || !dateOperation) {
         alert("Veuillez remplir tous les champs obligatoires.");
         return;

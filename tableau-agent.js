@@ -520,10 +520,18 @@ if (!agentConnecte || !agentConnecte.id) {
     // Appeler la fonction sécurisée de Supabase
     if (!navigator.onLine) {
     try {
-        await window.ItekaOffline.sauvegarderOperationEnAttente(
-            agentConnecte.id,
-            "EPARGNE",
-            {
+      await window.ItekaOffline.sauvegarderOperationEnAttente(
+    agentConnecte.id,
+    "EPARGNE",
+    {
+        client_id: clientId,
+        type_operation: typeOperation,
+        montant: montant,
+        date_operation: dateOperation,
+        observation: observation || null
+    },
+    operationId
+);
                 client_id: clientId,
                 type_operation: typeOperation,
                 montant: montant,

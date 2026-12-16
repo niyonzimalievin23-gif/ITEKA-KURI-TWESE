@@ -2704,4 +2704,5 @@ async function chargerDemandesMotsDePasse() {
 
         zone.appendChild(ligne);
     });
+    }
 }

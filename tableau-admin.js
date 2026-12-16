@@ -2733,10 +2733,64 @@ async function chargerDemandesMotsDePasse() {
 
             const boutonAccepter = document.createElement("button");
             boutonAccepter.textContent = "ACCEPTER";
+boutonAccepter.addEventListener("click", async function() {
 
+    const { data, error } = await supabaseClient.functions.invoke(
+        "demande-reinitialisation",
+        {
+            body: {
+                action: "decide",
+                demande_id: demande.id,
+                decision: "ACCEPTEE"
+            }
+        }
+    );
+
+    if (error || !data) {
+        alert("Erreur : " + (error?.message || "Inconnue"));
+        return;
+    }
+
+    if (data.code) {
+        alert(
+            "Demande acceptée.\n\nCode temporaire : " +
+            data.code +
+            "\n\nCommuniquez ce code au demandeur par téléphone."
+        );
+    } else {
+        alert(data.message || "Erreur lors de l'acceptation.");
+    }
+
+    chargerDemandesMotsDePasse();
+});
             const boutonRefuser = document.createElement("button");
             boutonRefuser.textContent = "REFUSER";
+boutonRefuser.addEventListener("click", async function() {
 
+    if (!confirm("Urashaka kwanka iki gisabwa?")) {
+        return;
+    }
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "demande-reinitialisation",
+        {
+            body: {
+                action: "decide",
+                demande_id: demande.id,
+                decision: "REFUSEE"
+            }
+        }
+    );
+
+    if (error || !data) {
+        alert("Erreur : " + (error?.message || "Inconnue"));
+        return;
+    }
+
+    alert(data.message || "Demande refusée.");
+
+    chargerDemandesMotsDePasse();
+});
             ligne.appendChild(boutonAccepter);
             ligne.appendChild(boutonRefuser);
         }

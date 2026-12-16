@@ -249,17 +249,24 @@ document.getElementById("btnVoirAgents").addEventListener("click", async functio
 
 });
 
-document.getElementById("btnDeconnexion").addEventListener("click", async function() {
+const btnDeconnexion = document.getElementById("btnDeconnexion");
 
-    const { error } = await supabaseClient.auth.signOut();
+if (btnDeconnexion) {
 
-    if (error) {
-        alert("Erreur de déconnexion : " + error.message);
-        return;
-    }
+    btnDeconnexion.addEventListener("click", async function() {
 
-    window.location.replace("Connexion.html");
-});
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert("Erreur de déconnexion : " + error.message);
+            return;
+        }
+
+        window.location.replace("Connexion.html");
+
+    });
+
+}
 document.getElementById("btnMasquerAgents").addEventListener("click", function() {
 
     document.getElementById("listeAgents").innerHTML = "";

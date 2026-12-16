@@ -2710,5 +2710,5 @@ async function chargerDemandesMotsDePasse() {
             demande.statut;
 
         zone.appendChild(ligne);
-    });
-    }
+     });
+}

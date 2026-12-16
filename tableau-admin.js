@@ -914,12 +914,15 @@ boutonsNavigationAdmin.forEach(function(bouton) {
     bouton.addEventListener("click", function() {
 
         const sectionChoisie = bouton.dataset.section;
+sectionsAdmin.forEach(function(id) {
+    const section = document.getElementById(id);
 
-        sectionsAdmin.forEach(function(id) {
-            document.getElementById(id).style.display = "none";
-        });
-
-const section = document.getElementById(sectionChoisie);
+    if (section) {
+        section.style.display = "none";
+    }
+});
+    
+t section = document.getElementById(sectionChoisie);
 
 if (!section) {
     console.error("Section introuvable :", sectionChoisie);

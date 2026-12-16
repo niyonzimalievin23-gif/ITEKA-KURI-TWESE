@@ -131,10 +131,21 @@ document.getElementById("btnVoirAgents").addEventListener("click", async functio
         .order("nom_complet", { ascending: true });
 
     if (error) {
-        alert("Erreur Agents : " + error.message);
-        zone.textContent = "Erreur : " + error.message;
-        return;
+
+    let detail = error.message;
+
+    try {
+        if (error.context) {
+            const reponse = await error.context.json();
+            detail = reponse.message || JSON.stringify(reponse);
+        }
+    } catch (e) {
+        detail = error.message;
     }
+
+    zone.textContent = "Erreur : " + detail;
+    return;
+}
 
     if (!agents || agents.length === 0) {
         zone.textContent = "Aucun Agent trouvé.";

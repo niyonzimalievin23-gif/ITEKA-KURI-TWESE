@@ -2694,6 +2694,7 @@ async function chargerDemandesMotsDePasse() {
     );
 
     zone.textContent = "Chargement des demandes...";
+	alert("FONCTION IRAKORESHA");
 const { data: sessionData } =
     await supabaseClient.auth.getSession();
 

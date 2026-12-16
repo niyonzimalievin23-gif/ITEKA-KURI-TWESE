@@ -2790,17 +2790,28 @@ boutonRefuser.addEventListener("click", async function() {
     if (!confirm("Urashaka kwanka iki gisabwa?")) {
         return;
     }
+const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
 
-    const { data, error } = await supabaseClient.functions.invoke(
-        "demande-reinitialisation",
-        {
-            body: {
-                action: "decide",
-                demande_id: demande.id,
-                decision: "REFUSEE"
-            }
+if (sessionError || !sessionData.session) {
+    zone.textContent =
+        "Erreur : Administrateur ntarinjiye. Ongera winjire.";
+    return;
+}
+
+const { data, error } = await supabaseClient.functions.invoke(
+    "demande-reinitialisation",
+    {
+        headers: {
+            Authorization:
+                "Bearer " + sessionData.session.access_token
+        },
+        body: {
+            action: "list"
         }
-    );
+    }
+);
+  
 
     if (error || !data) {
         alert("Erreur : " + (error?.message || "Inconnue"));

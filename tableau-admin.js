@@ -2703,23 +2703,16 @@ async function chargerDemandesMotsDePasse() {
         "listeDemandesMotsDePasse"
     );
 
-    zone.textContent = "Chargement des demandes...";
-	const { data: sessionData } =
-    await supabaseClient.auth.getSession();
+zone.textContent = "Chargement des demandes...";
 
-zone.textContent =
-    "SESSION ADMIN: " + !!sessionData.session;
-
-return;
-   { data, error } = await supabaseClient.functions.invoke(
-        "demande-reinitialisation",
-        {
-            body: {
-                action: "list"
-            }
+const { data, error } = await supabaseClient.functions.invoke(
+    "demande-reinitialisation",
+    {
+        body: {
+            action: "list"
         }
-    );
-
+    }
+);
     if (error) {
         zone.textContent = "Erreur : " + error.message;
         return;

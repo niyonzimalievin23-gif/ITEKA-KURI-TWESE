@@ -922,7 +922,7 @@ sectionsAdmin.forEach(function(id) {
     }
 });
     
-section = document.getElementById(sectionChoisie);
+const section = document.getElementById(sectionChoisie);
 
 if (!section) {
     console.error("Section introuvable :", sectionChoisie);

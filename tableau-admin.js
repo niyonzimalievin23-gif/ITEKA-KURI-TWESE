@@ -2694,12 +2694,14 @@ async function chargerDemandesMotsDePasse() {
     );
 
     zone.textContent = "Chargement des demandes...";
-	alert("FONCTION IRAKORESHA");
-const { data: sessionData } =
+	
+    const { data: sessionData } =
     await supabaseClient.auth.getSession();
 
-alert("SESSION ADMIN: " + !!sessionData.session);
-    const { data, error } = await supabaseClient.functions.invoke(
+zone.textContent =
+    "SESSION ADMIN: " + !!sessionData.session;
+
+return; { data, error } = await supabaseClient.functions.invoke(
         "demande-reinitialisation",
         {
             body: {

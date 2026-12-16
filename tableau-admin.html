@@ -544,13 +544,11 @@
 document.getElementById("btnImprimerRapports")
     .addEventListener("click", function () {
 
-        const rasectts = document.getElementById(
-            "resultatsRapportsAdmin"
-        );
+        const rapports = document.getElementById(
+    "resultatsRapportsAdmin"
+);
 
-        if (!rapports || rapports.innerHTML.trim() === "") {
-            alert("Veuillez d'abord afficher les rapports.");
-            return;
+if (!rapports || rapports.innerHTML.trim() === "") {
         }
 
         window.print();

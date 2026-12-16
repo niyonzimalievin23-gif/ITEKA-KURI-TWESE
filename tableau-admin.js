@@ -2676,6 +2676,7 @@ if (btnChargerDemandesMotsDePasse) {
     );
 }
 
+
 async function chargerDemandesMotsDePasse() {
 
     const zone = document.getElementById(
@@ -2684,31 +2685,49 @@ async function chargerDemandesMotsDePasse() {
 
     zone.textContent = "Chargement des demandes...";
 
-    const { data, error } = await supabaseClient
-        .from("demandes_reinitialisation")
-        .select("id, role_utilisateur, identifiant, statut, date_demande")
-        .order("date_demande", { ascending: false });
+    const { data, error } = await supabaseClient.functions.invoke(
+        "demande-reinitialisation",
+        {
+            body: {
+                action: "list"
+            }
+        }
+    );
 
     if (error) {
         zone.textContent = "Erreur : " + error.message;
         return;
     }
 
-    if (!data || data.length === 0) {
+    if (!data || !data.demandes) {
+        zone.textContent =
+            data?.message || "Aucune demande trouvée.";
+        return;
+    }
+
+    const demandes = data.demandes;
+
+    if (demandes.length === 0) {
         zone.textContent = "Aucune demande pour le moment.";
         return;
     }
 
     zone.innerHTML = "";
 
-    data.forEach(demande => {
+    demandes.forEach(demande => {
+
         const ligne = document.createElement("div");
 
+        ligne.style.padding = "10px";
+        ligne.style.borderBottom = "1px solid #ccc";
+
         ligne.textContent =
-            demande.identifiant + " - " +
-            demande.role_utilisateur + " - " +
+            demande.nom_complet + " | " +
+            demande.role_utilisateur + " | " +
+            demande.telephone + " | " +
             demande.statut;
 
         zone.appendChild(ligne);
-     });
+
+    });
 }

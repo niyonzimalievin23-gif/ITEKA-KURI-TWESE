@@ -2679,7 +2679,7 @@ async function chargerDemandesMotsDePasse() {
 
     const { data, error } = await supabaseClient
         .from("demandes_reinitialisation")
-        .select("*")
+        .select("id, role_utilisateur, identifiant, statut, date_demande")
         .order("date_demande", { ascending: false });
 
     if (error) {

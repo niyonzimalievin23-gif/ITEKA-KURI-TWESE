@@ -2676,7 +2676,6 @@ if (btnChargerDemandesMotsDePasse) {
     );
 }
 
-
 async function chargerDemandesMotsDePasse() {
 
     const zone = document.getElementById(
@@ -2717,17 +2716,33 @@ async function chargerDemandesMotsDePasse() {
     demandes.forEach(demande => {
 
         const ligne = document.createElement("div");
-
-        ligne.style.padding = "10px";
+        ligne.style.padding = "12px";
         ligne.style.borderBottom = "1px solid #ccc";
 
-        ligne.textContent =
+        const informations = document.createElement("p");
+
+        informations.textContent =
             demande.nom_complet + " | " +
             demande.role_utilisateur + " | " +
             demande.telephone + " | " +
             demande.statut;
 
+        ligne.appendChild(informations);
+
+        if (demande.statut === "EN_ATTENTE") {
+
+            const boutonAccepter = document.createElement("button");
+            boutonAccepter.textContent = "ACCEPTER";
+
+            const boutonRefuser = document.createElement("button");
+            boutonRefuser.textContent = "REFUSER";
+
+            ligne.appendChild(boutonAccepter);
+            ligne.appendChild(boutonRefuser);
+        }
+
         zone.appendChild(ligne);
 
     });
 }
+

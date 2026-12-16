@@ -2662,3 +2662,46 @@ setInterval(function() {
 window.addEventListener("online", function() {
     chargerStockageAdmin();
 });
+// ==========================================
+// DEMANDES DE RÉINITIALISATION MOT DE PASSE
+// ==========================================
+
+document.getElementById("btnChargerDemandesMotsDePasse")
+.addEventListener("click", chargerDemandesMotsDePasse);
+
+async function chargerDemandesMotsDePasse() {
+
+    const zone = document.getElementById(
+        "listeDemandesMotsDePasse"
+    );
+
+    zone.textContent = "Chargement des demandes...";
+
+    const { data, error } = await supabaseClient
+        .from("demandes_reinitialisation")
+        .select("*")
+        .order("date_demande", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        zone.textContent = "Aucune demande pour le moment.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    data.forEach(demande => {
+        const ligne = document.createElement("div");
+
+        ligne.textContent =
+            demande.identifiant + " - " +
+            demande.role_utilisateur + " - " +
+            demande.statut;
+
+        zone.appendChild(ligne);
+    });
+}

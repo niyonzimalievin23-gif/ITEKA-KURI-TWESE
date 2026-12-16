@@ -2666,8 +2666,15 @@ window.addEventListener("online", function() {
 // DEMANDES DE RÉINITIALISATION MOT DE PASSE
 // ==========================================
 
-document.getElementById("btnChargerDemandesMotsDePasse")
-.addEventListener("click", chargerDemandesMotsDePasse);
+const btnChargerDemandesMotsDePasse =
+    document.getElementById("btnChargerDemandesMotsDePasse");
+
+if (btnChargerDemandesMotsDePasse) {
+    btnChargerDemandesMotsDePasse.addEventListener(
+        "click",
+        chargerDemandesMotsDePasse
+    );
+}
 
 async function chargerDemandesMotsDePasse() {
 

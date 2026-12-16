@@ -2697,7 +2697,7 @@ async function chargerDemandesMotsDePasse() {
 const { data: sessionData } =
     await supabaseClient.auth.getSession();
 
-console.log("SESSION ADMIN:", !!sessionData.session);
+alert("SESSION ADMIN: " + !!sessionData.session);
     const { data, error } = await supabaseClient.functions.invoke(
         "demande-reinitialisation",
         {

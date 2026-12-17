@@ -428,9 +428,38 @@ if (btnMotDePasseOublieReset) {
 
         const type = choix.trim().toLowerCase();
 
-        if (type === "client") {
-    window.location.href =
-        "reinitialiser-mot-de-passe.html";
+       if (type === "client") {
+    const telephone = prompt(
+        "Andika inomero yawe ya téléphone:"
+    );
+
+    if (!telephone) return;
+
+    const numeroIdentite = prompt(
+        "Andika numéro yawe y'identité:"
+    );
+
+    if (!numeroIdentite) return;
+
+    const { data, error } =
+        await supabaseClient.functions.invoke(
+            "demande-reinitialisation",
+            {
+                body: {
+                    action: "request",
+                    role_utilisateur: "client",
+                    identifiant: telephone.trim(),
+                    numero_identite: numeroIdentite.trim()
+                }
+            }
+        );
+
+    if (error || data?.error) {
+        alert("Erreur : " + (data?.error || error.message));
+        return;
+    }
+
+    alert(data.message || "Demande envoyée avec succès.");
     return;
 }
         if (type === "agent") {

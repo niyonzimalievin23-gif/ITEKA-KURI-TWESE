@@ -335,6 +335,7 @@ if (btnAfficherQuestions) {
 }
 
 
+
 // ==========================================
 // KURUNGIKA DEMANDE RESET CLIENT
 // ==========================================
@@ -379,36 +380,34 @@ if (btnEnvoyerDemandeReset) {
                     }
                 );
 
-     if (error) {
-    console.error("ERREUR RESET CLIENT:", error);
+            if (error) {
+                console.error("ERREUR RESET CLIENT:", error);
+                console.error("DETAILS:", error.context);
+                alert("Erreur serveur : " + error.message);
+                return;
+            }
 
-    
-if (error) {
-    console.error("ERREUR RESET CLIENT:", error);
-    console.error("DETAILS:", error.context);
-    alert("Erreur serveur : " + error.message);
-    return;
-}
-
-    return;
-}
+            if (data?.error) {
+                alert("Erreur : " + data.error);
+                return;
+            }
 
             alert(
                 data?.message ||
                 "Demande yawe yakiriwe. Rindira inyishu ya ADMIN."
             );
 
-       
-} catch (e) {
-    console.error("IKOSA NYAKURI RESET CLIENT:", e);
-    alert("Ikosa nyakuri: " + (e.message || String(e)));
+        } catch (e) {
+            console.error("IKOSA NYAKURI RESET CLIENT:", e);
+            alert("Ikosa nyakuri : " + (e.message || String(e)));
 
-} finally {
-    btnEnvoyerDemandeReset.disabled = false;
-}
+        } finally {
+            btnEnvoyerDemandeReset.disabled = false;
+        }
 
     });
 }
+
 
 // ==========================================
 // MOT DE PASSE OUBLIE - CLIENT NA AGENT

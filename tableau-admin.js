@@ -2705,9 +2705,22 @@ async function chargerDemandesMotsDePasse() {
 
 zone.textContent = "Chargement des demandes...";
 
+const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+if (sessionError || !sessionData.session) {
+    zone.textContent =
+        "Erreur : Administrateur ntarinjiye. Ongera winjire.";
+    return;
+}
+
 const { data, error } = await supabaseClient.functions.invoke(
     "demande-reinitialisation",
     {
+        headers: {
+            Authorization:
+                "Bearer " + sessionData.session.access_token
+        },
         body: {
             action: "list"
         }

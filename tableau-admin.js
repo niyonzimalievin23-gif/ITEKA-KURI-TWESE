@@ -2768,16 +2768,28 @@ const { data, error } = await supabaseClient.functions.invoke(
             boutonAccepter.textContent = "ACCEPTER";
 boutonAccepter.addEventListener("click", async function() {
 
-    const { data, error } = await supabaseClient.functions.invoke(
-        "demande-reinitialisation",
-        {
-            body: {
-                action: "decide",
-                demande_id: demande.id,
-                decision: "ACCEPTEE"
-            }
+    const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+if (sessionError || !sessionData.session) {
+    alert("Administrateur ntarinjiye. Ongera winjire.");
+    return;
+}
+
+const { data, error } = await supabaseClient.functions.invoke(
+    "demande-reinitialisation",
+    {
+        headers: {
+            Authorization:
+                "Bearer " + sessionData.session.access_token
+        },
+        body: {
+            action: "decide",
+            demande_id: demande.id,
+            decision: "ACCEPTEE"
         }
-    );
+    }
+);
 
     if (error || !data) {
         alert("Erreur : " + (error?.message || "Inconnue"));

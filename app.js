@@ -382,13 +382,13 @@ if (btnEnvoyerDemandeReset) {
      if (error) {
     console.error("ERREUR RESET CLIENT:", error);
 
-    if (error.context) {
-        const texte = await error.context.text();
-        console.log("REPONSE EDGE FUNCTION:", texte);
-        alert("Réponse du serveur : " + texte);
-    } else {
-        alert("Erreur serveur : " + error.message);
-    }
+    
+if (error) {
+    console.error("ERREUR RESET CLIENT:", error);
+    console.error("DETAILS:", error.context);
+    alert("Erreur serveur : " + error.message);
+    return;
+}
 
     return;
 }

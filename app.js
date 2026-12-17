@@ -418,4 +418,67 @@ if (btnMotDePasseOublie) {
         }
     });
 }
+// ==========================================
+// KURUNGIKA DEMANDE RESET CLIENT
+// ==========================================
 
+const btnEnvoyerDemandeReset =
+    document.getElementById("btnEnvoyerDemandeReset");
+
+if (btnEnvoyerDemandeReset) {
+    btnEnvoyerDemandeReset.addEventListener("click", async function () {
+
+        const telephone = document
+            .getElementById("telephoneReset")
+            .value.trim();
+
+        const identite = document
+            .getElementById("identiteReset")
+            .value.trim();
+
+        if (!/^[0-9]{8}$/.test(telephone)) {
+            alert("Inomero ya telefone si yo.");
+            return;
+        }
+
+        if (!identite) {
+            alert("Andika numéro d'identité.");
+            return;
+        }
+
+        btnEnvoyerDemandeReset.disabled = true;
+
+        try {
+            const { data, error } =
+                await supabaseClient.functions.invoke(
+                    "demande-reinitialisation",
+                    {
+                        body: {
+                            action: "request",
+                            role_utilisateur: "client",
+                            identifiant: telephone,
+                            numero_identite: identite
+                        }
+                    }
+                );
+
+            if (error) {
+                console.error("ERREUR RESET CLIENT:", error);
+                alert("Demande ntishoboye kurungikwa: " + error.message);
+                return;
+            }
+
+            alert(
+                data?.message ||
+                "Demande yawe yakiriwe. Rindira inyishu ya ADMIN."
+            );
+
+        } catch (e) {
+            console.error(e);
+            alert("Ikibazo ca connexion. Ongera ugerageze.");
+
+        } finally {
+            btnEnvoyerDemandeReset.disabled = false;
+        }
+    });
+}

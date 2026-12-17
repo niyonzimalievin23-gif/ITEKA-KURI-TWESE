@@ -463,10 +463,20 @@ if (btnEnvoyerDemandeReset) {
                 );
 
             if (error) {
-                console.error("ERREUR RESET CLIENT:", error);
-                alert("Demande ntishoboye kurungikwa: " + error.message);
-                return;
-            }
+    console.error("ERREUR RESET CLIENT:", error);
+
+    let details = error.message;
+
+    try {
+        const body = await error.context.json();
+        details = body.error || body.message || JSON.stringify(body);
+    } catch (e) {
+        console.error("Ntivyashobotse gusoma ibisobanuro:", e);
+    }
+
+    alert("Ikosa nyaryo: " + details);
+    return;
+}
 
             alert(
                 data?.message ||

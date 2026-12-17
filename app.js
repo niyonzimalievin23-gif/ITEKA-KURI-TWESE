@@ -398,13 +398,15 @@ if (btnEnvoyerDemandeReset) {
                 "Demande yawe yakiriwe. Rindira inyishu ya ADMIN."
             );
 
-        } catch (e) {
-            console.error(e);
-            alert("Ikibazo ca connexion. Ongera ugerageze.");
+       
+} catch (e) {
+    console.error("IKOSA NYAKURI RESET CLIENT:", e);
+    alert("Ikosa nyakuri: " + (e.message || String(e)));
 
-        } finally {
-            btnEnvoyerDemandeReset.disabled = false;
-        }
+} finally {
+    btnEnvoyerDemandeReset.disabled = false;
+}
+
     });
 }
 

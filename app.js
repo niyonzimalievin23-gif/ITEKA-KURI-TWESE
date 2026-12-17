@@ -334,3 +334,33 @@ if (btnAfficherQuestions) {
         chargerReponsesAdmin
     );
 }
+
+// ==========================================
+// MOT DE PASSE OUBLIE
+// ==========================================
+
+const btnMotDePasseOublie =
+    document.getElementById("btnMotDePasseOublie");
+
+if (btnMotDePasseOublie) {
+    btnMotDePasseOublie.addEventListener("click", async function () {
+
+        const telephone = prompt(
+            "Entrez votre numéro de téléphone (8 chiffres) :"
+        );
+
+        if (!telephone) return;
+
+        if (!/^[0-9]{8}$/.test(telephone)) {
+            alert("Numéro de téléphone invalide.");
+            return;
+        }
+
+        alert(
+            "Votre demande va être envoyée. Veuillez patienter."
+        );
+
+        // L'envoi réel sera relié à l'Edge Function
+        // après vérification de sa structure.
+    });
+}

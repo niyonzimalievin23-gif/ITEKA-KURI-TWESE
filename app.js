@@ -462,19 +462,17 @@ if (btnEnvoyerDemandeReset) {
                     }
                 );
 
-            if (error) {
+     if (error) {
     console.error("ERREUR RESET CLIENT:", error);
 
-    let details = error.message;
-
-    try {
-        const body = await error.context.json();
-        details = body.error || body.message || JSON.stringify(body);
-    } catch (e) {
-        console.error("Ntivyashobotse gusoma ibisobanuro:", e);
+    if (error.context) {
+        const texte = await error.context.text();
+        console.log("REPONSE EDGE FUNCTION:", texte);
+        alert("Réponse du serveur : " + texte);
+    } else {
+        alert("Erreur serveur : " + error.message);
     }
 
-    alert("Ikosa nyaryo: " + details);
     return;
 }
 

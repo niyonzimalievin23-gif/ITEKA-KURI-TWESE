@@ -68,7 +68,32 @@
     <button type="button" id="btnMotDePasseOublie">
         Mot de passe oublié ?
     </button>
+    <div id="formulaireResetClient" style="display:none;">
+
+    <h3>Réinitialisation du mot de passe CLIENT</h3>
+
+    <label>Numéro de téléphone :</label><br>
+    <input
+        type="tel"
+        id="telephoneReset"
+        maxlength="8"
+        required
+    ><br><br>
+
+    <label>Numéro d'identité :</label><br>
+    <input
+        type="text"
+        id="identiteReset"
+        required
+    ><br><br>
+
+    <button type="button" id="btnEnvoyerDemandeReset">
+        Envoyer la demande
+    </button>
+
+</div>
     <form id="identificationForm" style="display:none;">
+        
         <h2>Identification utilisateur</h2>
 
         <label>Code utilisateur :</label><br>

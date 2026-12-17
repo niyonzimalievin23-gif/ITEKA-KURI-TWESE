@@ -482,3 +482,53 @@ if (btnEnvoyerDemandeReset) {
         }
     });
 }
+// ==========================================
+// MOT DE PASSE OUBLIE - CLIENT NA AGENT
+// ==========================================
+
+const btnMotDePasseOublie =
+    document.getElementById("btnMotDePasseOublie");
+
+if (btnMotDePasseOublie) {
+    btnMotDePasseOublie.addEventListener("click", function () {
+
+        const choix = prompt(
+            "Andika CLIENT canke AGENT :"
+        );
+
+        if (!choix) return;
+
+        const type = choix.trim().toLowerCase();
+
+        if (type === "client") {
+            const formulaire =
+                document.getElementById("formulaireResetClient");
+
+            if (formulaire) {
+                formulaire.style.display = "block";
+            } else {
+                alert("Formulaire CLIENT ntiboneka.");
+            }
+
+            return;
+        }
+
+        if (type === "agent") {
+            const email = prompt(
+                "Andika email ukoresha mu kwinjira :"
+            );
+
+            if (!email) return;
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                alert("Email si yo.");
+                return;
+            }
+
+            alert("Uburyo bwo gusubirizwa ijambo ry'ibanga rya AGENT turacabukora.");
+            return;
+        }
+
+        alert("Andika CLIENT canke AGENT gusa.");
+    });
+}

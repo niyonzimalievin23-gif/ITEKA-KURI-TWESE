@@ -2807,8 +2807,10 @@ const { data, error } = await supabaseClient.functions.invoke(
                 "Bearer " + sessionData.session.access_token
         },
         body: {
-            action: "list"
-        }
+    action: "decide",
+    demande_id: demande.id,
+    decision: "REFUSEE"
+}
     }
 );
   

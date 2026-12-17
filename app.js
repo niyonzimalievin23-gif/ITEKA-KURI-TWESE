@@ -395,11 +395,14 @@ if (btnMotDePasseOublie) {
                     }
                 );
 
-            if (error) {
-                console.error(error);
-                alert("Erreur : demande ntishoboye kurungikwa.");
-                return;
-            }
+           if (error) {
+    console.error("ERREUR RESET :", error);
+    alert(
+        "Erreur : " +
+        (error.message || JSON.stringify(error))
+    );
+    return;
+}
 
             alert(
                 data?.message ||

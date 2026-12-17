@@ -429,18 +429,10 @@ if (btnMotDePasseOublieReset) {
         const type = choix.trim().toLowerCase();
 
         if (type === "client") {
-            const formulaire =
-                document.getElementById("formulaireResetClient");
-
-            if (formulaire) {
-                formulaire.style.display = "block";
-            } else {
-                alert("Formulaire CLIENT ntiboneka.");
-            }
-
-            return;
-        }
-
+    window.location.href =
+        "reinitialiser-mot-de-passe.html";
+    return;
+}
         if (type === "agent") {
             alert(
                 "Uburyo bwo gusubirizwa ijambo ry'ibanga rya AGENT turacabukora."

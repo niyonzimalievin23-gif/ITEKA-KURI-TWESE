@@ -418,7 +418,7 @@ const btnMotDePasseOublieReset =
     document.getElementById("btnMotDePasseOublie");
 
 if (btnMotDePasseOublieReset) {
-    btnMotDePasseOublieReset.addEventListener("click", function () {
+   btnMotDePasseOublieReset.addEventListener("click", async function () {
 
         const choix = prompt(
             "Andika CLIENT canke AGENT :"

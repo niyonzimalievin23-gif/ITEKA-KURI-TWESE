@@ -336,7 +336,7 @@ if (btnAfficherQuestions) {
 }
 
 // ==========================================
-// MOT DE PASSE OUBLIE
+// MOT DE PASSE OUBLIE - CLIENT NA AGENT
 // ==========================================
 
 const btnMotDePasseOublie =
@@ -345,22 +345,74 @@ const btnMotDePasseOublie =
 if (btnMotDePasseOublie) {
     btnMotDePasseOublie.addEventListener("click", async function () {
 
-        const telephone = prompt(
-            "Entrez votre numéro de téléphone (8 chiffres) :"
+        const role = prompt(
+            "Andika CLIENT canke AGENT :"
         );
 
-        if (!telephone) return;
+        if (!role) return;
 
-        if (!/^[0-9]{8}$/.test(telephone)) {
-            alert("Numéro de téléphone invalide.");
+        const type = role.trim().toLowerCase();
+
+        if (type !== "client" && type !== "agent") {
+            alert("Andika CLIENT canke AGENT gusa.");
             return;
         }
 
-        alert(
-            "Votre demande va être envoyée. Veuillez patienter."
-        );
+        let identifiant = "";
 
-        // L'envoi réel sera relié à l'Edge Function
-        // après vérification de sa structure.
+        if (type === "client") {
+            identifiant = prompt(
+                "Andika inomero yawe ya telefone (imibare 8) :"
+            ) || "";
+
+            if (!/^[0-9]{8}$/.test(identifiant)) {
+                alert("Inomero ya telefone si yo.");
+                return;
+            }
+        } else {
+            identifiant = prompt(
+                "Andika email ukoresha mu kwinjira :"
+            ) || "";
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifiant)) {
+                alert("Email si yo.");
+                return;
+            }
+        }
+
+        btnMotDePasseOublie.disabled = true;
+
+        try {
+            const { data, error } =
+                await supabaseClient.functions.invoke(
+                    "demande-reinitialisation",
+                    {
+                        body: {
+                            action: "request",
+                            role_utilisateur: type,
+                            identifiant: identifiant.trim()
+                        }
+                    }
+                );
+
+            if (error) {
+                console.error(error);
+                alert("Erreur : demande ntishoboye kurungikwa.");
+                return;
+            }
+
+            alert(
+                data?.message ||
+                "Demande yawe yakiriwe. Rindira Administrateur."
+            );
+
+        } catch (e) {
+            console.error(e);
+            alert("Ikibazo ca connexion. Ongera ugerageze.");
+
+        } finally {
+            btnMotDePasseOublie.disabled = false;
+        }
     });
 }
+

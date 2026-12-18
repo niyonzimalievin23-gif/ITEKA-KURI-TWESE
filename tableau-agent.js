@@ -1622,3 +1622,55 @@ if (operation.operation_id === operationEpargneIdEnCours) {
 window.addEventListener("online", function() {
     synchroniserOperationsEnAttente();
 });
+// ==========================================
+// MES COMMISSIONS AGENT
+// ==========================================
+
+const btnMenuCommissions = document.querySelector(
+    '[data-section="sectionCommissions"]'
+);
+
+if (btnMenuCommissions) {
+    btnMenuCommissions.addEventListener("click", async function () {
+
+        const zone = document.getElementById("totalMesCommissions");
+
+        zone.textContent = "Chargement...";
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            zone.textContent = "Veuillez vous reconnecter.";
+            return;
+        }
+
+        const { data: agent, error: agentError } =
+            await supabaseClient
+                .from("agents")
+                .select("id")
+                .eq("auth_user_id", userData.user.id)
+                .eq("actif", true)
+                .maybeSingle();
+
+        if (agentError || !agent) {
+            zone.textContent = "Agent introuvable.";
+            return;
+        }
+
+        const { data: compte, error: compteError } =
+            await supabaseClient
+                .from("comptes_commissions")
+                .select("solde")
+                .eq("agent_id", agent.id)
+                .maybeSingle();
+
+        if (compteError || !compte) {
+            zone.textContent = "Compte commission introuvable.";
+            return;
+        }
+
+        zone.textContent =
+            Number(compte.solde).toLocaleString("fr-FR") + " BIF";
+    });
+}

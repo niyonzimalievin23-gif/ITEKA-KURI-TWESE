@@ -949,19 +949,22 @@ async function chargerCommissionsAdmin() {
 }
 // ==================================
 // BOUTON PAIEMENT DES COMMISSIONS
-// ==================================    totalZone.textContent =
-        "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR");
-}
+// ==================================
+document.getElementById("btnPayerToutesCommissions")
+    .addEventListener("click", async function() {
 
-// ==================================
-// BOUTON PAIEMENT DES COMMISSIONS
-// ==================================
+        const confirmation = confirm(
+            "Confirmez-vous le paiement de toutes les commissions ?"
+        );
+
+        if (!confirmation) {
+            return;
+        }
+
+    });
 
 // NAVIGATION ENTRE LES MODULES ADMIN
 // ==================================
-// NAVIGATION ENTRE LES MODULES ADMIN
-// ==================================
-
 const boutonsNavigationAdmin =
     document.querySelectorAll(".menu-admin button");
 

@@ -885,6 +885,69 @@ document
             data.nombre + " échéance(s) modifiée(s) avec succès !";
     });
 // ==================================
+// CHARGER LES COMMISSIONS ADMIN
+// ==================================
+
+async function chargerCommissionsAdmin() {
+
+    const zone = document.getElementById("resultatsCommissionsAdmin");
+    const totalZone = document.getElementById("totalCommissionsAdmin");
+    const message = document.getElementById("messageCommissionsAdmin");
+
+    zone.textContent = "Chargement des commissions...";
+    totalZone.textContent = "";
+    message.textContent = "";
+
+    const { data, error } = await supabaseClient
+        .rpc("obtenir_commissions_admin");
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    const commissions = [
+        {
+            nom: "Agent IRIHO Louange",
+            montant: Number(data.agent_iriho || 0)
+        },
+        {
+            nom: "Agent NIYONZIMA Liévin",
+            montant: Number(data.agent_niyonzima || 0)
+        },
+        {
+            nom: "Administrateur",
+            montant: Number(data.admin || 0)
+        }
+    ];
+
+    const tableau = document.createElement("table");
+    const entete = tableau.insertRow();
+
+    ["Bénéficiaire", "Commission (BIF)"].forEach(function(titre) {
+        const cellule = document.createElement("th");
+        cellule.textContent = titre;
+        entete.appendChild(cellule);
+    });
+
+    commissions.forEach(function(item) {
+
+        const ligne = tableau.insertRow();
+
+        const celluleNom = ligne.insertCell();
+        celluleNom.textContent = item.nom;
+
+        const celluleMontant = ligne.insertCell();
+        celluleMontant.textContent =
+            item.montant.toLocaleString("fr-FR");
+    });
+
+    zone.replaceChildren(tableau);
+
+    totalZone.textContent =
+        "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR") + " BIF";
+}
+// ==================================
 // NAVIGATION ENTRE LES MODULES ADMIN
 // ==================================
 
@@ -944,6 +1007,9 @@ if (sectionChoisie === "sectionParametresAdmin") {
 
 if (sectionChoisie === "sectionStockageAdmin") {
     chargerStockageAdmin();
+}
+		if (sectionChoisie === "sectionCommissionsAdmin") {
+    chargerCommissionsAdmin();
 }
         boutonsNavigationAdmin.forEach(function(b) {
             b.classList.remove("actif");

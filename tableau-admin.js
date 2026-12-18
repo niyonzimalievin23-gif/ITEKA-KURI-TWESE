@@ -948,6 +948,17 @@ async function chargerCommissionsAdmin() {
         "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR") + " BIF";
 }
 // ==================================
+// BOUTON PAIEMENT DES COMMISSIONS
+// ==================================    totalZone.textContent =
+        "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR");
+}
+
+// ==================================
+// BOUTON PAIEMENT DES COMMISSIONS
+// ==================================
+
+// NAVIGATION ENTRE LES MODULES ADMIN
+// ==================================
 // NAVIGATION ENTRE LES MODULES ADMIN
 // ==================================
 

@@ -1210,6 +1210,9 @@ if (sectionChoisie === "sectionStockageAdmin") {
 		if (sectionChoisie === "sectionCommissionsAdmin") {
     chargerCommissionsAdmin();
 }
+		if (sectionChoisie === "sectionBonusClientsAdmin") {
+    chargerBonusClientsAdmin();
+}
         boutonsNavigationAdmin.forEach(function(b) {
             b.classList.remove("actif");
         });

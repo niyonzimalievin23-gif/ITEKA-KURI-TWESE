@@ -967,6 +967,14 @@ async function chargerBonusClientsAdmin() {
     }
 
     console.log("Historique des bonus :", data);
+    const totalGagnes = data.reduce(function(total, bonus) {
+        return total + Number(bonus.montant_bonus || 0);
+    }, 0);
+
+    document.getElementById("totalBonusGagnes").textContent =
+        "Total bonus gagnés : " +
+        totalGagnes.toLocaleString("fr-FR") + " BIF";
+}
 // ==================================
 // CHARGER LES BONUS DES CLIENTS
 // ==================================

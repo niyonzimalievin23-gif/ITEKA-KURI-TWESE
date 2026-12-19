@@ -126,7 +126,9 @@ async function verifierClient() {
 await chargerCredits(client.id);
 await chargerEcheances(client.id);
 await chargerRemboursements(client.id);
+console.log("CLIENT ID POUR BONUS :", client.id);
 await chargerBonusClient(client.id);
+console.log("CHARGEMENT BONUS TERMINÉ");
 
 console.log("APPEL REMBOURSEMENTS EFFECTUÉ");
 }

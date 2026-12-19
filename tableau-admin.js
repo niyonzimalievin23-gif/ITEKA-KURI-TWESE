@@ -947,6 +947,138 @@ async function chargerCommissionsAdmin() {
     totalZone.textContent =
         "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR") + " BIF";
 }
+
+// ==================================
+// CHARGER LES BONUS DES CLIENTS
+// ==================================
+
+async function chargerBonusClientsAdmin() {
+
+    const zone = document.getElementById("resultatsBonusClients");
+
+    zone.textContent = "Chargement des bonus...";
+
+    const { data, error } = await supabaseClient
+        .from("historique_bonus_clients")
+        .select("*")
+        .order("date_bonus", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    const bonus = data || [];
+
+    const totalGagnes = bonus.reduce(
+        (s, b) => s + Number(b.montant_bonus || 0), 0
+    );
+
+    const totalAttente = bonus
+        .filter(b => b.statut === "EN_ATTENTE")
+        .reduce((s, b) => s + Number(b.montant_bonus || 0), 0);
+
+    const totalPayes = bonus
+        .filter(b => b.statut === "PAYE")
+        .reduce((s, b) => s + Number(b.montant_bonus || 0), 0);
+
+    const clientsUniques = new Set(
+        bonus.map(b => b.client_id)
+    );
+
+    document.getElementById("totalBonusGagnes").textContent =
+        "Total bonus gagnés : " +
+        totalGagnes.toLocaleString("fr-FR") + " BIF";
+
+    document.getElementById("totalBonusAttente").textContent =
+        "Total bonus en attente : " +
+        totalAttente.toLocaleString("fr-FR") + " BIF";
+
+    document.getElementById("totalBonusPayes").textContent =
+        "Total bonus payés : " +
+        totalPayes.toLocaleString("fr-FR") + " BIF";
+
+    document.getElementById("nombreClientsBonus").textContent =
+        "Nombre de clients bénéficiaires : " +
+        clientsUniques.size;
+
+    if (bonus.length === 0) {
+        zone.textContent = "Aucun bonus enregistré pour le moment.";
+        return;
+    }
+
+    // Charger les noms des clients
+    const ids = [...clientsUniques];
+
+    const { data: clients, error: erreurClients } =
+        await supabaseClient
+            .from("clients")
+            .select("id, code_client, nom_complet")
+            .in("id", ids);
+
+    if (erreurClients) {
+        zone.textContent = "Erreur clients : " + erreurClients.message;
+        return;
+    }
+
+    const clientsMap = new Map(
+        (clients || []).map(c => [c.id, c])
+    );
+
+    const tableau = document.createElement("table");
+    const entete = tableau.insertRow();
+
+    [
+        "Client",
+        "Rôle",
+        "Montant transfert",
+        "Taux",
+        "Bonus",
+        "Statut",
+        "Date bonus",
+        "Date paiement"
+    ].forEach(titre => {
+        const th = document.createElement("th");
+        th.textContent = titre;
+        entete.appendChild(th);
+    });
+
+    bonus.forEach(b => {
+
+        const client = clientsMap.get(b.client_id) || {};
+
+        const ligne = tableau.insertRow();
+
+        const valeurs = [
+            (client.code_client || "") + " " +
+                (client.nom_complet || "Client inconnu"),
+            b.role_bonus,
+            Number(b.montant_transfert).toLocaleString("fr-FR") + " BIF",
+            b.pourcentage + " %",
+            Number(b.montant_bonus).toLocaleString("fr-FR") + " BIF",
+            b.statut,
+            new Date(b.date_bonus).toLocaleDateString("fr-FR"),
+            b.date_paiement
+                ? new Date(b.date_paiement).toLocaleDateString("fr-FR")
+                : "-"
+        ];
+
+        valeurs.forEach(valeur => {
+            const cellule = ligne.insertCell();
+            cellule.textContent = valeur;
+        });
+    });
+
+    zone.replaceChildren(tableau);
+}
+
+// ==================================
+// BOUTON ACTUALISER LES BONUS
+// ==================================
+
+document.getElementById("btnChargerBonusClients")
+    .addEventListener("click", chargerBonusClientsAdmin);
+
 // ==================================
 // BOUTON PAIEMENT DES COMMISSIONS
 // ==================================

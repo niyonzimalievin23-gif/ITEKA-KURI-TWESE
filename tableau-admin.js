@@ -973,6 +973,48 @@ document.getElementById("btnPayerToutesCommissions")
         await chargerCommissionsAdmin();
     });
 
+// ==================================
+// BOUTON PAIEMENT DES BONUS CLIENTS
+// ==================================
+document.getElementById("btnPayerBonusClients")
+    .addEventListener("click", async function() {
+
+        const confirmation = confirm(
+            "Confirmez-vous le paiement de tous les bonus des clients ?"
+        );
+
+        if (!confirmation) {
+            return;
+        }
+
+        const bouton = this;
+        bouton.disabled = true;
+
+        try {
+            const { data, error } = await supabaseClient
+                .rpc("payer_bonus_clients");
+
+            if (error) {
+                alert("Erreur : " + error.message);
+                return;
+            }
+
+            alert(
+                "Paiement terminé !\n" +
+                "Clients payés : " + data.clients_payes + "\n" +
+                "Total payé : " +
+                Number(data.total_paye).toLocaleString("fr-FR") +
+                " BIF"
+            );
+
+        } catch (e) {
+            alert("Erreur : " + e.message);
+
+        } finally {
+            bouton.disabled = false;
+        }
+    });
+
 // NAVIGATION ENTRE LES MODULES ADMIN
 // ==================================
 const boutonsNavigationAdmin =

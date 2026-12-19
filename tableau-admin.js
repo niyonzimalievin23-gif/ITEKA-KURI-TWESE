@@ -2481,7 +2481,13 @@ if (btnEnregistrerParametres) {
         const commissionAdmin = Number(
             document.getElementById("commissionAdmin").value
         );
+const bonusClientExpediteur = Number(
+    document.getElementById("bonusClientExpediteur").value
+);
 
+const bonusClientBeneficiaire = Number(
+    document.getElementById("bonusClientBeneficiaire").value
+);
         const frais = [
             fraisInscription,
             fraisRetrait,

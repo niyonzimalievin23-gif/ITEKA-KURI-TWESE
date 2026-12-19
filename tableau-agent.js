@@ -37,7 +37,7 @@ function reinitialiserMinuterieInactivite() {
 
         alert("Votre session a expiré après 5 minutes d'inactivité.");
 
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
 
     }, DELAI_INACTIVITE);
 }
@@ -52,7 +52,7 @@ if (
 ) {
     supabaseClient.auth.signOut().then(function() {
         sessionStorage.removeItem("iteka_derniere_activite");
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
     });
 
 } else {
@@ -95,7 +95,7 @@ async function verifierAgent() {
 
         if (!agentSauvegarde || !agentSauvegarde.id) {
             alert("Aucun profil Agent sauvegardé sur cet appareil.");
-            window.location.href = "Connexion.html";
+            window.location.href = "index.html";
             return;
         }
 
@@ -112,7 +112,7 @@ async function verifierAgent() {
         await supabaseClient.auth.getUser();
 
     if (userError || !userData.user) {
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
         return;
     }
 
@@ -129,7 +129,7 @@ async function verifierAgent() {
     if (agentError || !agent) {
         alert("Accès réservé à un Agent actif.");
         await supabaseClient.auth.signOut();
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
         return;
     }
 
@@ -153,7 +153,7 @@ document.getElementById("btnDeconnexion").addEventListener("click", async functi
         return;
     }
 
-    window.location.replace("Connexion.html");
+    window.location.replace("index.html");
 });
 
 document.getElementById("btnAjouterClient").addEventListener("click", function() {

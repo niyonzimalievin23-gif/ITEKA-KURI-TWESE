@@ -2411,7 +2411,11 @@ async function chargerParametresAdmin() {
     document.getElementById("commissionAgentExpediteur").value = data.commission_agent_expediteur;
     document.getElementById("commissionAgentBeneficiaire").value = data.commission_agent_beneficiaire;
     document.getElementById("commissionAdmin").value = data.commission_admin;
+document.getElementById("bonusClientExpediteur").value =
+    data.bonus_client_expediteur;
 
+document.getElementById("bonusClientBeneficiaire").value =
+    data.bonus_client_beneficiaire;
     calculerCommissionCaisseGenerale();
 }
 document.getElementById("commissionAgentExpediteur")

@@ -947,43 +947,7 @@ async function chargerCommissionsAdmin() {
     totalZone.textContent =
         "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR") + " BIF";
 }
-// ==================================
-// CHARGER LES BONUS DES CLIENTS
-// ==================================
-async function chargerBonusClientsAdmin() {
 
-    const zone = document.getElementById("resultatsBonusClients");
-
-    zone.textContent = "Chargement des bonus...";
-
-    const { data, error } = await supabaseClient
-        .from("historique_bonus_clients")
-        .select("*")
-        .order("date_bonus", { ascending: false });
-
-    if (error) {
-        zone.textContent = "Erreur : " + error.message;
-        return;
-    }
-
-    console.log("Historique des bonus :", data);
-    const totalGagnes = data.reduce(function(total, bonus) {
-        return total + Number(bonus.montant_bonus || 0);
-    }, 0);
-
-    document.getElementById("totalBonusGagnes").textContent =
-        "Total bonus gagnés : " +
-        totalGagnes.toLocaleString("fr-FR") + " BIF";
-	    const totalAttente = data
-        .filter(bonus => bonus.statut === "EN_ATTENTE")
-        .reduce((total, bonus) => {
-            return total + Number(bonus.montant_bonus || 0);
-        }, 0);
-
-    document.getElementById("totalBonusAttente").textContent =
-        "Total bonus en attente : " +
-        totalAttente.toLocaleString("fr-FR") + " BIF";
-}
 // ==================================
 // CHARGER LES BONUS DES CLIENTS
 // ==================================

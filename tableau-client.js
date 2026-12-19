@@ -591,7 +591,8 @@ async function chargerBonusClient(clientId) {
     const historique = document.getElementById("historiqueMesBonus");
 
     historique.textContent = "Chargement des bonus...";
-
+console.log("BONUS CLIENT ID :", clientId);
+console.log("FONCTION CHARGER BONUS APPELÉE");
     const { data: compte, error: erreurCompte } =
         await supabaseClient
             .from("comptes_bonus_clients")

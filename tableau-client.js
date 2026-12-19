@@ -576,3 +576,73 @@ if (btnChangerMotDePasse) {
         document.getElementById("confirmerMotDePasse").value = "";
     });
 }
+
+// ======================================
+// BONUS ZANJE - CLIENT
+// ======================================
+
+async function chargerBonusClient(clientId) {
+
+    const totalGagnes = document.getElementById("monTotalBonusGagnes");
+    const bonusAttente = document.getElementById("monBonusAttente");
+    const bonusPayes = document.getElementById("monBonusPayes");
+    const historique = document.getElementById("historiqueMesBonus");
+
+    historique.textContent = "Chargement des bonus...";
+
+    const { data: compte, error: erreurCompte } =
+        await supabaseClient
+            .from("comptes_bonus_clients")
+            .select("solde")
+            .eq("client_id", clientId)
+            .maybeSingle();
+
+    if (erreurCompte) {
+        historique.textContent = "Erreur de chargement des bonus.";
+        console.error(erreurCompte);
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("historique_bonus_clients")
+        .select("role_bonus, montant_transfert, pourcentage, montant_bonus, statut, date_bonus, date_paiement")
+        .eq("client_id", clientId)
+        .order("date_bonus", { ascending: false });
+
+    if (error) {
+        historique.textContent = "Erreur de chargement de l'historique.";
+        console.error(error);
+        return;
+    }
+
+    const bonus = data || [];
+
+    const total = bonus.reduce((s, b) => s + Number(b.montant_bonus), 0);
+
+    const attente = bonus
+        .filter(b => b.statut === "EN_ATTENTE")
+        .reduce((s, b) => s + Number(b.montant_bonus), 0);
+
+    const payes = bonus
+        .filter(b => b.statut === "PAYE")
+        .reduce((s, b) => s + Number(b.montant_bonus), 0);
+
+    totalGagnes.textContent = total.toLocaleString("fr-FR") + " BIF";
+    bonusAttente.textContent = attente.toLocaleString("fr-FR") + " BIF";
+    bonusPayes.textContent = payes.toLocaleString("fr-FR") + " BIF";
+
+    if (bonus.length === 0) {
+        historique.textContent = "Aucun bonus pour le moment.";
+        return;
+    }
+
+    historique.innerHTML = bonus.map(b => `
+        <div class="bonus-item">
+            <p>Type : ${b.role_bonus === "EXPEDITEUR" ? "Expéditeur" : "Bénéficiaire"}</p>
+            <p>Transfert : ${Number(b.montant_transfert).toLocaleString("fr-FR")} BIF</p>
+            <p>Bonus : ${Number(b.montant_bonus).toLocaleString("fr-FR")} BIF (${b.pourcentage}%)</p>
+            <p>Statut : ${b.statut === "PAYE" ? "Payé" : "En attente"}</p>
+            <p>Date : ${new Date(b.date_bonus).toLocaleDateString("fr-FR")}</p>
+        </div>
+    `).join("");
+}

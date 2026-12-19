@@ -36,7 +36,7 @@ function reinitialiserMinuterieInactivite() {
 
         alert("Votre session a expiré après 5 minutes d'inactivité.");
 
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
 
     }, DELAI_INACTIVITE);
 }
@@ -51,7 +51,7 @@ if (
 ) {
     supabaseClient.auth.signOut().then(function() {
         sessionStorage.removeItem("iteka_derniere_activite");
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
     });
 
 } else {
@@ -87,7 +87,7 @@ async function verifierAdmin() {
         await supabaseClient.auth.getUser();
 
     if (userError || !userData.user) {
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
         return;
     }
 
@@ -104,7 +104,7 @@ async function verifierAdmin() {
     if (adminError || !admin) {
         alert("Accès réservé à l'Administrateur.");
         await supabaseClient.auth.signOut();
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
         return;
     }
 const titreAdmin = document.querySelector("main h3");
@@ -262,7 +262,7 @@ if (btnDeconnexion) {
             return;
         }
 
-        window.location.replace("Connexion.html");
+        window.location.replace("index.html");
 
     });
 

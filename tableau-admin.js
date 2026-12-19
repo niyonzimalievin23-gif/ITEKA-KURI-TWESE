@@ -947,7 +947,15 @@ async function chargerCommissionsAdmin() {
     totalZone.textContent =
         "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR") + " BIF";
 }
+// ==================================
+// CHARGER LES BONUS DES CLIENTS
+// ==================================
+async function chargerBonusClientsAdmin() {
 
+    const zone = document.getElementById("resultatsBonusClients");
+
+    zone.textContent = "Chargement des bonus...";
+}
 // ==================================
 // CHARGER LES BONUS DES CLIENTS
 // ==================================

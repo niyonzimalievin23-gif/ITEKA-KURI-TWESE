@@ -955,7 +955,7 @@ async function chargerBonusClientsAdmin() {
     const zone = document.getElementById("resultatsBonusClients");
 
     zone.textContent = "Chargement des bonus...";
-}
+
     const { data, error } = await supabaseClient
         .from("historique_bonus_clients")
         .select("*")
@@ -974,6 +974,15 @@ async function chargerBonusClientsAdmin() {
     document.getElementById("totalBonusGagnes").textContent =
         "Total bonus gagnés : " +
         totalGagnes.toLocaleString("fr-FR") + " BIF";
+	    const totalAttente = data
+        .filter(bonus => bonus.statut === "EN_ATTENTE")
+        .reduce((total, bonus) => {
+            return total + Number(bonus.montant_bonus || 0);
+        }, 0);
+
+    document.getElementById("totalBonusAttente").textContent =
+        "Total bonus en attente : " +
+        totalAttente.toLocaleString("fr-FR") + " BIF";
 }
 // ==================================
 // CHARGER LES BONUS DES CLIENTS

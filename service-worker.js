@@ -1,6 +1,5 @@
-const CACHE_NAME = "iteka-shell-v1";
+const CACHE_NAME = "iteka-shell-v2";
 
-const APP_FILES = [
    const APP_FILES = [
     "./",
     "./index.html",
@@ -17,9 +16,11 @@ const APP_FILES = [
     "./tableau-client.html",
     "./tableau-client.js",
    "./reinitialiser-mot-de-passe.html",
+      "./icon-192.png",
+"./icon-512.png",
     "./logo.png"
 ];
-];
+
 
 // Kubika amadosiye y'ingenzi
 self.addEventListener("install", event => {

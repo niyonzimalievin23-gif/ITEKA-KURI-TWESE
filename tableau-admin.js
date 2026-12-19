@@ -2417,6 +2417,8 @@ document.getElementById("bonusClientExpediteur").value =
 document.getElementById("bonusClientBeneficiaire").value =
     data.bonus_client_beneficiaire;
     calculerCommissionCaisseGenerale();
+	console.log("Bonus expéditeur :", data.bonus_client_expediteur);
+console.log("Bonus bénéficiaire :", data.bonus_client_beneficiaire);
 }
 document.getElementById("commissionAgentExpediteur")
     .addEventListener("input", calculerCommissionCaisseGenerale);

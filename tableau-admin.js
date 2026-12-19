@@ -956,6 +956,17 @@ async function chargerBonusClientsAdmin() {
 
     zone.textContent = "Chargement des bonus...";
 }
+    const { data, error } = await supabaseClient
+        .from("historique_bonus_clients")
+        .select("*")
+        .order("date_bonus", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    console.log("Historique des bonus :", data);
 // ==================================
 // CHARGER LES BONUS DES CLIENTS
 // ==================================

@@ -960,7 +960,17 @@ document.getElementById("btnPayerToutesCommissions")
         if (!confirmation) {
             return;
         }
+        const { data, error } = await supabaseClient
+            .rpc("payer_toutes_commissions_admin");
 
+        if (error) {
+            alert("Erreur : " + error.message);
+            return;
+        }
+
+        alert(data.message || "Paiement effectué avec succès !");
+
+        await chargerCommissionsAdmin();
     });
 
 // NAVIGATION ENTRE LES MODULES ADMIN

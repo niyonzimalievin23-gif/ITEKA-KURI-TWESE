@@ -477,7 +477,21 @@
 <input type="number"
        id="commissionCaisseGenerale"
        readonly>
+<h3>Bonus des clients lors des transferts</h3>
 
+<label>Bonus Client expéditeur (%)</label>
+<input type="number"
+       id="bonusClientExpediteur"
+       min="0"
+       max="100"
+       step="0.01">
+
+<label>Bonus Client bénéficiaire (%)</label>
+<input type="number"
+       id="bonusClientBeneficiaire"
+       min="0"
+       max="100"
+       step="0.01">
 	<label>Taux d'amende (%)</label>
 <input type="number" id="tauxAmende" min="0" max="100" step="0.01">
 	<label>Taux d'intérêt de retard (%)</label>

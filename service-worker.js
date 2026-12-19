@@ -16,6 +16,7 @@ const APP_FILES = [
     "./tableau-agent.js",
     "./tableau-client.html",
     "./tableau-client.js",
+   "./reinitialiser-mot-de-passe.html",
     "./logo.png"
 ];
 ];

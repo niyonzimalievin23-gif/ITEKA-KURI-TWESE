@@ -2555,9 +2555,17 @@ if (btnEnregistrerParametres) {
                     frais_transfert_pourcentage: fraisTransfertPourcentage,
                     commission_agent_expediteur: commissionAgentExpediteur,
                     commission_agent_beneficiaire: commissionAgentBeneficiaire,
-                    commission_admin: commissionAdmin,
+                   commission_admin: commissionAdmin,
 
-                    date_modification: new Date().toISOString()
+bonus_client_expediteur: Number(
+    document.getElementById("bonusClientExpediteur").value
+),
+
+bonus_client_beneficiaire: Number(
+    document.getElementById("bonusClientBeneficiaire").value
+),
+
+date_modification: new Date().toISOString()
                 })
                 .eq("id", 1);
 

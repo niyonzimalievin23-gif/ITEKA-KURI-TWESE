@@ -1,16 +1,23 @@
 const CACHE_NAME = "iteka-shell-v1";
 
 const APP_FILES = [
+   const APP_FILES = [
     "./",
     "./index.html",
     "./style.css",
     "./config.js",
     "./app.js",
+    "./manifest.json",
+    "./offline.js",
+    "./service-worker.js",
     "./tableau-admin.html",
     "./tableau-admin.js",
     "./tableau-agent.html",
     "./tableau-agent.js",
+    "./tableau-client.html",
+    "./tableau-client.js",
     "./logo.png"
+];
 ];
 
 // Kubika amadosiye y'ingenzi

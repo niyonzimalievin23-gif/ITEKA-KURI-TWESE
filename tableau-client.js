@@ -37,7 +37,7 @@ function reinitialiserMinuterieInactivite() {
 
         alert("Votre session a expiré après 5 minutes d'inactivité.");
 
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
 
     }, DELAI_INACTIVITE);
 }
@@ -52,7 +52,7 @@ if (
 ) {
     supabaseClient.auth.signOut().then(function() {
         sessionStorage.removeItem("iteka_derniere_activite");
-        window.location.href = "Connexion.html";
+        window.location.href = "index.html";
     });
 
 } else {

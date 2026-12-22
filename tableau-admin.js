@@ -947,7 +947,107 @@ async function chargerCommissionsAdmin() {
     totalZone.textContent =
         "TOTAL : " + Number(data.total || 0).toLocaleString("fr-FR") + " BIF";
 }
+// ==================================
+// CHARGER LES NUMEROS DES COMPTES COMMISSIONS
+// ==================================
 
+async function chargerNumerosComptesCommissions() {
+
+    const zone = document.getElementById("resultatsNumerosCommissions");
+
+    zone.textContent = "Chargement des comptes...";
+
+    const { data, error } = await supabaseClient
+        .from("comptes_commissions")
+        .select(`
+            id,
+            numero_compte,
+            agent_id,
+            admin_id,
+            agents(nom_complet),
+            administrateurs(nom_complet)
+        `);
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        zone.textContent = "Aucun compte trouvé.";
+        return;
+    }
+
+    const tableau = document.createElement("table");
+
+    const entete = tableau.insertRow();
+
+    ["Bénéficiaire", "Numéro de compte", "Action"].forEach(function(titre) {
+        const cellule = document.createElement("th");
+        cellule.textContent = titre;
+        entete.appendChild(cellule);
+    });
+
+    data.forEach(function(compte) {
+
+        const ligne = tableau.insertRow();
+
+        const nom =
+            compte.agents?.nom_complet ||
+            compte.administrateurs?.nom_complet ||
+            "Administrateur";
+
+        ligne.insertCell().textContent = nom;
+
+        const celluleNumero = ligne.insertCell();
+
+        const champ = document.createElement("input");
+        champ.type = "text";
+        champ.value = compte.numero_compte || "";
+        champ.placeholder = "Entrer le numéro de compte";
+
+        celluleNumero.appendChild(champ);
+
+        const celluleAction = ligne.insertCell();
+
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.textContent = "Enregistrer";
+
+        bouton.addEventListener("click", async function() {
+
+            const nouveauNumero = champ.value.trim();
+
+            if (!nouveauNumero) {
+                alert("Veuillez entrer un numéro de compte.");
+                return;
+            }
+
+            bouton.disabled = true;
+            bouton.textContent = "Enregistrement...";
+
+            const { error: erreurModification } = await supabaseClient
+                .from("comptes_commissions")
+                .update({ numero_compte: nouveauNumero })
+                .eq("id", compte.id);
+
+            if (erreurModification) {
+                alert("Erreur : " + erreurModification.message);
+                bouton.disabled = false;
+                bouton.textContent = "Enregistrer";
+                return;
+            }
+
+            alert("Numéro de compte enregistré avec succès !");
+            bouton.disabled = false;
+            bouton.textContent = "Enregistrer";
+        });
+
+        celluleAction.appendChild(bouton);
+    });
+
+    zone.replaceChildren(tableau);
+}
 // ==================================
 // CHARGER LES BONUS DES CLIENTS
 // ==================================

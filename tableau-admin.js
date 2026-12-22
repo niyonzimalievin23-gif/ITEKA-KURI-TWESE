@@ -1309,6 +1309,7 @@ if (sectionChoisie === "sectionStockageAdmin") {
 }
 		if (sectionChoisie === "sectionCommissionsAdmin") {
     chargerCommissionsAdmin();
+    chargerNumerosComptesCommissions();
 }
 		if (sectionChoisie === "sectionBonusClientsAdmin") {
     chargerBonusClientsAdmin();

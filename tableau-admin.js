@@ -2847,7 +2847,7 @@ if (totalRepartition > 100) {
         "Le total des commissions et bonus ne peut pas dépasser 100%.";
     return;
 }
-        }
+    
 
         btnEnregistrerParametres.disabled = true;
         message.textContent = "Enregistrement en cours...";

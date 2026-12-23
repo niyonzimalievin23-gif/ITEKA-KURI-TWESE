@@ -2713,16 +2713,32 @@ document.getElementById("commissionAdmin")
 
 function calculerCommissionCaisseGenerale() {
 
-    const expediteur = Number(document.getElementById("commissionAgentExpediteur").value);
-    const beneficiaire = Number(document.getElementById("commissionAgentBeneficiaire").value);
-    const admin = Number(document.getElementById("commissionAdmin").value);
+    const expediteur = Number(
+        document.getElementById("commissionAgentExpediteur").value
+    );
 
-    const caisse = 100 - expediteur - beneficiaire - admin;
+    const beneficiaire = Number(
+        document.getElementById("commissionAgentBeneficiaire").value
+    );
+
+    const admin = Number(
+        document.getElementById("commissionAdmin").value
+    );
+
+    const bonusExpediteur = Number(
+        document.getElementById("bonusClientExpediteur").value
+    );
+
+    const bonusBeneficiaire = Number(
+        document.getElementById("bonusClientBeneficiaire").value
+    );
+
+    const caisse = 100 - expediteur - beneficiaire - admin
+                   - bonusExpediteur - bonusBeneficiaire;
 
     document.getElementById("commissionCaisseGenerale").value =
         caisse.toFixed(2);
 }
-
 // ==================================
 // ENREGISTREMENT DES PARAMETRES
 // ==================================

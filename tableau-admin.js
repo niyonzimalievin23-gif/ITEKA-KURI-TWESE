@@ -2819,22 +2819,29 @@ const bonusClientBeneficiaire = Number(
             return;
         }
 
-        const commissions = [
-            commissionAgentExpediteur,
-            commissionAgentBeneficiaire,
-            commissionAdmin
-        ];
+        const repartition = [
+    commissionAgentExpediteur,
+    commissionAgentBeneficiaire,
+    commissionAdmin,
+    bonusClientExpediteur,
+    bonusClientBeneficiaire
+];
 
-        if (commissions.some(v => !Number.isFinite(v) || v < 0 || v > 100)) {
-            message.textContent = "Veuillez entrer des commissions valides (0 à 100).";
-            return;
-        }
+if (repartition.some(v => !Number.isFinite(v) || v < 0 || v > 100)) {
+    message.textContent =
+        "Veuillez entrer des commissions et bonus valides (0 à 100).";
+    return;
+}
 
-        const totalCommissions = commissions.reduce((total, v) => total + v, 0);
+const totalRepartition = repartition.reduce(
+    (total, v) => total + v, 0
+);
 
-        if (totalCommissions > 100) {
-            message.textContent = "Le total des commissions ne peut pas dépasser 100%.";
-            return;
+if (totalRepartition > 100) {
+    message.textContent =
+        "Le total des commissions et bonus ne peut pas dépasser 100%.";
+    return;
+}
         }
 
         btnEnregistrerParametres.disabled = true;

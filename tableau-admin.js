@@ -2965,15 +2965,13 @@ async function chargerDemandesAppareilsAdmin() {
             <button class="btnRefuserAppareil">Refuser</button>
         `;
 
-        bloc.querySelector(".btnApprouverAppareil")
-        .addEventListener("click", function() {
-            traiterDemandeAppareilAdmin(demande.id, true);
-        });
+       bloc.querySelector(".btnApprouverAppareil").addEventListener("click", function() {
+    traiterDemandeAppareilAdmin(demande.id, true);
+});
 
-        bloc.querySelector(".btnRefuserAppareil")
-        .addEventListener("click", function() {
-            traiterDemandeAppareilAdmin(demande.id, false);
-        });
+       bloc.querySelector(".btnRefuserAppareil").addEventListener("click", function() {
+    traiterDemandeAppareilAdmin(demande.id, false);
+});
 
         zone.appendChild(bloc);
     });

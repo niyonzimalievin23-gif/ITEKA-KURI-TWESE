@@ -2799,9 +2799,16 @@ const bonusClientBeneficiaire = Number(
         ];
 
         if (frais.some(v => !Number.isFinite(v) || v < 0)) {
-            message.textContent = "Veuillez entrer des montants valides.";
-            return;
-        }
+    message.textContent = "Veuillez entrer des montants valides.";
+    return;
+}
+
+if (!Number.isFinite(fraisRetrait) ||
+    fraisRetrait < 0 || fraisRetrait > 100) {
+    message.textContent =
+        "Veuillez entrer un frais de retrait valide (0 à 100%).";
+    return;
+}
 
         if (!Number.isFinite(tauxAmende) || tauxAmende < 0 || tauxAmende > 100) {
             message.textContent = "Veuillez entrer un taux d'amende valide (0 à 100).";

@@ -2707,6 +2707,11 @@ document.getElementById("commissionAgentBeneficiaire")
 
 document.getElementById("commissionAdmin")
     .addEventListener("input", calculerCommissionCaisseGenerale);
+document.getElementById("bonusClientExpediteur")
+    .addEventListener("input", calculerCommissionCaisseGenerale);
+
+document.getElementById("bonusClientBeneficiaire")
+    .addEventListener("input", calculerCommissionCaisseGenerale);
 // ==================================
 // CALCUL COMMISSION CAISSE GENERALE
 // ==================================

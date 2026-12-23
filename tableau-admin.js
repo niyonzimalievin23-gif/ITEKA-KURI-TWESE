@@ -2854,7 +2854,7 @@ if (totalRepartition > 100) {
 
         try {
 
-            const { error } = await supabaseClient
+            const { data: parametresModifies, error } = await supabaseClient
                 .from("parametres")
                 .update({
                     frais_inscription: fraisInscription,
@@ -2883,7 +2883,7 @@ bonus_client_beneficiaire: Number(
 date_modification: new Date().toISOString()
                 })
                 .eq("id", 1);
-
+.select("frais_transfert_pourcentage");
             if (error) {
                 message.textContent = "Erreur : " + error.message;
                 return;

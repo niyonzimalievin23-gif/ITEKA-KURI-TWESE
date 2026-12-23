@@ -2882,7 +2882,7 @@ bonus_client_beneficiaire: Number(
 
 date_modification: new Date().toISOString()
                 })
-                .eq("id", 1);
+            .eq("id", 1)
 .select("frais_transfert_pourcentage");
             if (error) {
                 message.textContent = "Erreur : " + error.message;

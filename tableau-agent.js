@@ -1598,7 +1598,25 @@ async function synchroniserOperationsEnAttente() {
                 console.error("Opération non confirmée.");
                 break;
             }
+            // Kwereka Agent frais de retrait
+            if (donnees.type_operation === "RETRAIT") {
 
+                const frais = Number(resultat.frais_retrait || 0);
+                const totalDebite = Number(resultat.total_debite || 0);
+                const solde = Number(resultat.solde || 0);
+
+                alert(
+                    "RETRAIT SYNCHRONISÉ AVEC SUCCÈS\n\n" +
+                    "Montant remis au client : " +
+                    Number(donnees.montant).toLocaleString("fr-FR") + " BIF\n" +
+                    "Frais de retrait : " +
+                    frais.toLocaleString("fr-FR") + " BIF\n" +
+                    "Total débité du compte : " +
+                    totalDebite.toLocaleString("fr-FR") + " BIF\n" +
+                    "Solde restant : " +
+                    solde.toLocaleString("fr-FR") + " BIF"
+                );
+            }
             await window.ItekaOffline.supprimerOperationSynchronisee(
                 operation.operation_id
             );

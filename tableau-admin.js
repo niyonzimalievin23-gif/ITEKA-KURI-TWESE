@@ -1394,6 +1394,9 @@ if (sectionChoisie === "sectionStockageAdmin") {
 		if (sectionChoisie === "sectionBonusClientsAdmin") {
     chargerBonusClientsAdmin();
 }
+		if (sectionChoisie === "sectionTenueCompteAdmin") {
+    chargerHistoriqueTenueCompteAdmin();
+}
         boutonsNavigationAdmin.forEach(function(b) {
             b.classList.remove("actif");
         });

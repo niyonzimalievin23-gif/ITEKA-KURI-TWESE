@@ -165,7 +165,61 @@ if (btnChargerTenueCompte) {
         chargerHistoriqueTenueCompteAdmin();
     });
 }
+// ==========================================
+// TENUE DE COMPTE - EXECUTION
+// ==========================================
 
+const btnExecuterTenueCompte =
+    document.getElementById("btnExecuterTenueCompte");
+
+if (btnExecuterTenueCompte) {
+
+    btnExecuterTenueCompte.addEventListener("click", async function() {
+
+        const confirmation = confirm(
+            "Voulez-vous exécuter la tenue de compte du mois ?\n\n" +
+            "Les clients ayant un solde suffisant seront débités."
+        );
+
+        if (!confirmation) return;
+
+        btnExecuterTenueCompte.disabled = true;
+
+        const message = document.getElementById(
+            "messageTenueCompteAdmin"
+        );
+
+        message.textContent = "Exécution en cours...";
+
+        try {
+
+            const { data, error } = await supabaseClient.rpc(
+                "executer_tenue_compte"
+            );
+
+            if (error) throw error;
+
+            message.textContent =
+                "Exécution terminée. " +
+                "Nouveaux dossiers : " + data.nouveaux_dossiers +
+                " | Paiements : " + data.prelevements_effectues +
+                " | En attente : " + data.dossiers_en_attente;
+
+            await chargerHistoriqueTenueCompteAdmin();
+
+        } catch (error) {
+
+            message.textContent = "Erreur : " + error.message;
+
+        } finally {
+
+            btnExecuterTenueCompte.disabled = false;
+
+        }
+
+    });
+
+}
 // ==========================================
 // GESTION INACTIVITE
 // ==========================================

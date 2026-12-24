@@ -146,14 +146,30 @@ async function chargerHistoriqueTenueCompteAdmin() {
     }
 }
 
-const btnChargerTenueCompte = document.getElementById("btnChargerTenueCompte");
+// ==========================================
+// TENUE DE COMPTE - BOUTON HISTORIQUE
+// ==========================================
+
+const btnChargerTenueCompte =
+    document.getElementById("btnChargerTenueCompte");
+
+console.log("BOUTON TENUE :", btnChargerTenueCompte);
+console.log(
+    "FONCTION TENUE :",
+    typeof chargerHistoriqueTenueCompteAdmin
+);
 
 if (btnChargerTenueCompte) {
-    btnChargerTenueCompte.addEventListener(
-        "click",
-        chargerHistoriqueTenueCompteAdmin
-    );
+    btnChargerTenueCompte.addEventListener("click", function() {
+        console.log("CLIC SUR ACTUALISER HISTORIQUE");
+        chargerHistoriqueTenueCompteAdmin();
+    });
 }
+
+// ==========================================
+// GESTION INACTIVITE
+// ==========================================
+
 const derniereActivite = Number(
     sessionStorage.getItem("iteka_derniere_activite")
 );

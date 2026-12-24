@@ -171,15 +171,14 @@ if (btnChargerTenueCompte) {
 
 const btnExecuterTenueCompte =
     document.getElementById("btnExecuterTenueCompte");
-console.log("BOUTON EXECUTER :", btnExecuterTenueCompte);
-console.log("BOUTON EXECUTER :", btnExecuterTenueCompte);
-console.log(
-    "FONCTION HISTORIQUE :",
-    typeof chargerHistoriqueTenueCompteAdmin
-);
-btnExecuterTenueCompte.addEventListener("click", async function() {
 
-    console.log("CLIC SUR EXECUTER TENUE COMPTE");
+console.log("BOUTON EXECUTER :", btnExecuterTenueCompte);
+
+if (btnExecuterTenueCompte) {
+
+    btnExecuterTenueCompte.addEventListener("click", async function() {
+
+        console.log("CLIC SUR EXECUTER TENUE COMPTE");
 
         const confirmation = confirm(
             "Voulez-vous exécuter la tenue de compte du mois ?\n\n" +
@@ -190,9 +189,7 @@ btnExecuterTenueCompte.addEventListener("click", async function() {
 
         btnExecuterTenueCompte.disabled = true;
 
-        const message = document.getElementById(
-            "messageTenueCompteAdmin"
-        );
+        const message = document.getElementById("messageTenueCompteAdmin");
 
         message.textContent = "Exécution en cours...";
 

@@ -68,7 +68,7 @@ async function chargerHistoriqueTenueCompteAdmin() {
         document.getElementById("montantTenueCompteAdmin").textContent =
             Number(parametres.frais_tenue_compte).toLocaleString("fr-FR") + " BIF";
 
-        const { data, error } = await supabaseClient
+        const { data: dossiers, error } = await supabaseClient
             .from("historique_tenue_compte")
             .select("*")
             .order("annee", { ascending: false })
@@ -76,13 +76,20 @@ async function chargerHistoriqueTenueCompteAdmin() {
 
         if (error) throw error;
 
-        const dossiers = data || [];
+        const { data: clients, error: erreurClients } = await supabaseClient
+            .from("clients")
+            .select("id, nom_complet");
 
-        const payes = dossiers.filter(d => d.statut === "PAYE").length;
-        const attente = dossiers.filter(d => d.statut === "EN_ATTENTE").length;
+        if (erreurClients) throw erreurClients;
+
+        const historique = dossiers || [];
+        const listeClients = clients || [];
+
+        const payes = historique.filter(d => d.statut === "PAYE").length;
+        const attente = historique.filter(d => d.statut === "EN_ATTENTE").length;
 
         document.getElementById("totalDossiersTenueCompte").textContent =
-            "Total des dossiers : " + dossiers.length;
+            "Total des dossiers : " + historique.length;
 
         document.getElementById("totalTenueComptePaye").textContent =
             "Dossiers payés : " + payes;
@@ -90,23 +97,50 @@ async function chargerHistoriqueTenueCompteAdmin() {
         document.getElementById("totalTenueCompteAttente").textContent =
             "Dossiers en attente : " + attente;
 
-        if (dossiers.length === 0) {
+        if (historique.length === 0) {
             resultat.textContent = "Aucun dossier trouvé.";
         } else {
-            resultat.innerHTML = dossiers.map(d => `
-                <div style="border-bottom:1px solid #ccc; padding:8px;">
-                    <strong>Client ID :</strong> ${d.client_id}<br>
-                    <strong>Période :</strong> ${d.mois}/${d.annee}<br>
-                    <strong>Montant :</strong>
-                    ${Number(d.montant).toLocaleString("fr-FR")} BIF<br>
-                    <strong>Statut :</strong> ${d.statut}
-                </div>
-            `).join("");
+
+            const tableau = document.createElement("table");
+            const entete = tableau.insertRow();
+
+            [
+                "Client",
+                "Mois",
+                "Année",
+                "Montant (BIF)",
+                "Statut"
+            ].forEach(titre => {
+                const cellule = document.createElement("th");
+                cellule.textContent = titre;
+                entete.appendChild(cellule);
+            });
+
+            historique.forEach(d => {
+
+                const client = listeClients.find(c => c.id === d.client_id);
+                const ligne = tableau.insertRow();
+
+                [
+                    client ? client.nom_complet : "Client introuvable",
+                    d.mois,
+                    d.annee,
+                    Number(d.montant).toLocaleString("fr-FR"),
+                    d.statut
+                ].forEach(valeur => {
+                    const cellule = ligne.insertCell();
+                    cellule.textContent = valeur ?? "";
+                });
+
+            });
+
+            resultat.replaceChildren(tableau);
         }
 
         message.textContent = "Historique chargé avec succès.";
 
     } catch (error) {
+
         message.textContent = "Erreur : " + error.message;
         resultat.textContent = "Impossible de charger l'historique.";
     }

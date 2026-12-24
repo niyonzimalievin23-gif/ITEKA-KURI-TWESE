@@ -40,7 +40,86 @@ function reinitialiserMinuterieInactivite() {
 
     }, DELAI_INACTIVITE);
 }
+// ==========================================
+// TENUE DE COMPTE - CHARGER HISTORIQUE ADMIN
+// ==========================================
 
+async function chargerHistoriqueTenueCompteAdmin() {
+
+    const message = document.getElementById("messageTenueCompteAdmin");
+    const resultat = document.getElementById("resultatsTenueCompteAdmin");
+
+    if (!resultat) return;
+
+    message.textContent = "Chargement en cours...";
+    resultat.textContent = "Chargement...";
+
+    try {
+
+        const { data: parametres, error: erreurParametres } =
+            await supabaseClient
+                .from("parametres")
+                .select("frais_tenue_compte")
+                .eq("id", 1)
+                .single();
+
+        if (erreurParametres) throw erreurParametres;
+
+        document.getElementById("montantTenueCompteAdmin").textContent =
+            Number(parametres.frais_tenue_compte).toLocaleString("fr-FR") + " BIF";
+
+        const { data, error } = await supabaseClient
+            .from("historique_tenue_compte")
+            .select("*")
+            .order("annee", { ascending: false })
+            .order("mois", { ascending: false });
+
+        if (error) throw error;
+
+        const dossiers = data || [];
+
+        const payes = dossiers.filter(d => d.statut === "PAYE").length;
+        const attente = dossiers.filter(d => d.statut === "EN_ATTENTE").length;
+
+        document.getElementById("totalDossiersTenueCompte").textContent =
+            "Total des dossiers : " + dossiers.length;
+
+        document.getElementById("totalTenueComptePaye").textContent =
+            "Dossiers payés : " + payes;
+
+        document.getElementById("totalTenueCompteAttente").textContent =
+            "Dossiers en attente : " + attente;
+
+        if (dossiers.length === 0) {
+            resultat.textContent = "Aucun dossier trouvé.";
+        } else {
+            resultat.innerHTML = dossiers.map(d => `
+                <div style="border-bottom:1px solid #ccc; padding:8px;">
+                    <strong>Client ID :</strong> ${d.client_id}<br>
+                    <strong>Période :</strong> ${d.mois}/${d.annee}<br>
+                    <strong>Montant :</strong>
+                    ${Number(d.montant).toLocaleString("fr-FR")} BIF<br>
+                    <strong>Statut :</strong> ${d.statut}
+                </div>
+            `).join("");
+        }
+
+        message.textContent = "Historique chargé avec succès.";
+
+    } catch (error) {
+        message.textContent = "Erreur : " + error.message;
+        resultat.textContent = "Impossible de charger l'historique.";
+    }
+}
+
+const btnChargerTenueCompte = document.getElementById("btnChargerTenueCompte");
+
+if (btnChargerTenueCompte) {
+    btnChargerTenueCompte.addEventListener(
+        "click",
+        chargerHistoriqueTenueCompteAdmin
+    );
+}
 const derniereActivite = Number(
     sessionStorage.getItem("iteka_derniere_activite")
 );

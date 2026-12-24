@@ -171,7 +171,11 @@ if (btnChargerTenueCompte) {
 
 const btnExecuterTenueCompte =
     document.getElementById("btnExecuterTenueCompte");
-
+console.log("BOUTON EXECUTER :", btnExecuterTenueCompte);
+console.log(
+    "FONCTION HISTORIQUE :",
+    typeof chargerHistoriqueTenueCompteAdmin
+);
 if (btnExecuterTenueCompte) {
 
     btnExecuterTenueCompte.addEventListener("click", async function() {

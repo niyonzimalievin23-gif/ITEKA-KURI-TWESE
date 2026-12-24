@@ -1589,11 +1589,11 @@ async function synchroniserOperationsEnAttente() {
                     }
                 );
 
-            if (error) {
-                console.error("Erreur synchronisation :", error.message);
-                break;
-            }
-
+          if (error) {
+    console.error("ERREUR RPC COMPLETE :", error);
+    alert("Erreur Supabase : " + error.message);
+    break;
+}
             if (!resultat || !resultat.success) {
                 console.error("Opération non confirmée.");
                 break;

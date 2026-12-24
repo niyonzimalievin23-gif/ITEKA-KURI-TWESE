@@ -177,9 +177,9 @@ console.log(
     "FONCTION HISTORIQUE :",
     typeof chargerHistoriqueTenueCompteAdmin
 );
-if (btnExecuterTenueCompte) {
+btnExecuterTenueCompte.addEventListener("click", async function() {
 
-    btnExecuterTenueCompte.addEventListener("click", async function() {
+    console.log("CLIC SUR EXECUTER TENUE COMPTE");
 
         const confirmation = confirm(
             "Voulez-vous exécuter la tenue de compte du mois ?\n\n" +

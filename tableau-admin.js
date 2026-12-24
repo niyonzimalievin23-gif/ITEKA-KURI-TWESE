@@ -3469,3 +3469,4 @@ const { data, error } = await supabaseClient.functions.invoke(
     });
 }
 
+console.log("FIN TABLEAU ADMIN JS - OK");

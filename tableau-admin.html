@@ -622,7 +622,42 @@
     <p id="messageBonusClients"></p>
 
 </section>
+<!-- TENUE DE COMPTE -->
+<section id="sectionTenueCompteAdmin" style="display:none;">
 
+    <h2>Gestion de la tenue de compte mensuelle</h2>
+
+    <h3>Résumé</h3>
+
+    <div id="totalDossiersTenueCompte">
+        Total des dossiers : Chargement...
+    </div>
+
+    <div id="totalTenueComptePayes">
+        Total payé : Chargement...
+    </div>
+
+    <div id="totalTenueCompteAttente">
+        Total en attente : Chargement...
+    </div>
+
+    <h3>Historique des frais</h3>
+
+    <button type="button" id="btnChargerTenueCompte">
+        Actualiser l'historique
+    </button>
+
+    <div id="resultatsTenueCompte">
+        Aucun historique chargé.
+    </div>
+
+    <button type="button" id="btnExecuterTenueCompte">
+        Exécuter la tenue de compte
+    </button>
+
+    <p id="messageTenueCompteAdmin"></p>
+
+</section>
 </main>
 <!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

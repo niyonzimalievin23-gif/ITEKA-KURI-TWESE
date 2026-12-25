@@ -3086,7 +3086,8 @@ bonus_client_expediteur: Number(
 bonus_client_beneficiaire: Number(
     document.getElementById("bonusClientBeneficiaire").value
 ),
-
+bonus_client_remboursement_credit:
+    bonusClientRemboursementCredit,
 date_modification: new Date().toISOString()
                 })
                         .eq("id", 1).select("frais_transfert_pourcentage");

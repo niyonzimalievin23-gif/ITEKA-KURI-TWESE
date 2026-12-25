@@ -2981,6 +2981,9 @@ const bonusClientExpediteur = Number(
 const bonusClientBeneficiaire = Number(
     document.getElementById("bonusClientBeneficiaire").value
 );
+		const bonusClientRemboursementCredit = Number(
+    document.getElementById("bonusClientRemboursementCredit").value
+);
         const frais = [
             fraisInscription,
             fraisRetrait,

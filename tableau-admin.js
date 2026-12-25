@@ -3049,7 +3049,13 @@ if (totalRepartition > 100) {
     return;
 }
     
-
+if (!Number.isFinite(bonusClientRemboursementCredit) ||
+    bonusClientRemboursementCredit < 0 ||
+    bonusClientRemboursementCredit > 100) {
+    message.textContent =
+        "Veuillez entrer un bonus de remboursement valide (0 à 100%).";
+    return;
+}
         btnEnregistrerParametres.disabled = true;
         message.textContent = "Enregistrement en cours...";
 

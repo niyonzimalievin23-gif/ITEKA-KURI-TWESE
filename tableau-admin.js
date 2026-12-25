@@ -2884,6 +2884,8 @@ document.getElementById("bonusClientExpediteur").value =
 
 document.getElementById("bonusClientBeneficiaire").value =
     data.bonus_client_beneficiaire;
+	document.getElementById("bonusClientRemboursementCredit").value =
+    data.bonus_client_remboursement_credit;
     calculerCommissionCaisseGenerale();
 	console.log("Bonus expéditeur :", data.bonus_client_expediteur);
 console.log("Bonus bénéficiaire :", data.bonus_client_beneficiaire);

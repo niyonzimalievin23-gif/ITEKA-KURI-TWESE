@@ -830,6 +830,36 @@ document.getElementById("btnEnregistrerCredit")
         return;
     }
 
+    // INTERNET OBLIGATOIRE
+    if (!navigator.onLine) {
+        message.textContent =
+            "Connexion Internet requise pour vérifier votre mot de passe.";
+        return;
+    }
+
+    // DEMANDE MOT DE PASSE
+    const motDePasse = prompt(
+        "Veuillez saisir votre mot de passe pour confirmer la création du crédit :"
+    );
+
+    if (motDePasse === null || motDePasse === "") {
+        message.textContent =
+            "Création du crédit annulée : mot de passe requis.";
+        return;
+    }
+
+    // VERIFICATION MOT DE PASSE AGENT
+    const motDePasseValide =
+        await verifierMotDePasseAgent(motDePasse);
+
+    if (!motDePasseValide) {
+        message.textContent =
+            "Mot de passe incorrect. Création du crédit refusée.";
+
+        alert("Mot de passe incorrect. Aucun crédit créé.");
+        return;
+    }
+
     message.textContent = "Enregistrement du crédit en cours...";
 
     const { data, error } = await supabaseClient.rpc(
@@ -843,16 +873,16 @@ document.getElementById("btnEnregistrerCredit")
         }
     );
 
-   if (error) {
+    if (error) {
+        console.error("ERREUR CREATION CREDIT :", error);
 
-    console.error("ERREUR CREATION CREDIT :", error);
+        message.textContent =
+            "Erreur lors de la création du crédit : " +
+            error.message;
 
-    message.textContent =
-        "Erreur lors de la création du crédit : " +
-        error.message;
+        return;
+    }
 
-    return;
-}
     message.textContent =
         "Crédit enregistré avec succès ! Les échéances ont été créées.";
 
@@ -863,7 +893,6 @@ document.getElementById("btnEnregistrerCredit")
     document.getElementById("observationCredit").value = "";
 
 });
-
 // ======================================
 // GESTION DES REMBOURSEMENTS
 // CHARGER LES CLIENTS

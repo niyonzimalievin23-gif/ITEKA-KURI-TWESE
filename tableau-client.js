@@ -592,7 +592,7 @@ async function chargerBonusClient(clientId) {
     const historique = document.getElementById("historiqueMesBonus");
 
     historique.textContent = "Chargement des bonus...";
-
+console.log("FONCTION BONUS CLIENT YATANGUYE :", clientId);
     // 1. BONUS ZA TRANSFERT
     const { data: bonusTransfert, error: erreurTransfert } =
         await supabaseClient

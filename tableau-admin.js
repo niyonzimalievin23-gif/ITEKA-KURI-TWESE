@@ -1442,6 +1442,7 @@ const sectionsAdmin = [
     "sectionClientsAdmin",
     "sectionEpargnesAdmin",
     "sectionCreditsAdmin",
+	"sectionDemandesCreditsAdmin",
     "sectionRemboursementsAdmin",
     "sectionCaisseAdmin",
     "sectionHistoriqueAdmin",

@@ -523,6 +523,28 @@ if (btnTransfert) {
             return;
         }
 
+        const motDePasse = prompt(
+            "Veuillez saisir votre mot de passe pour confirmer le transfert :"
+        );
+
+        if (motDePasse === null || motDePasse === "") {
+            message.textContent =
+                "Transfert annulé : mot de passe requis.";
+            return;
+        }
+
+        message.textContent = "Vérification du mot de passe...";
+
+        const motDePasseValide =
+            await verifierMotDePasseClient(motDePasse);
+
+        if (!motDePasseValide) {
+            message.textContent =
+                "Mot de passe incorrect. Transfert refusé.";
+            alert("Mot de passe incorrect. Aucun transfert effectué.");
+            return;
+        }
+
         btnTransfert.disabled = true;
         message.textContent = "Transfert en cours...";
 

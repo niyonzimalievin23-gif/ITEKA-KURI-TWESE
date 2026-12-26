@@ -429,6 +429,59 @@ boutonsMenus.forEach(function(bouton) {
     });
 
 });
+
+// ======================================
+// VERIFICATION MOT DE PASSE CLIENT
+// ======================================
+
+async function verifierMotDePasseClient(motDePasse) {
+
+    if (!motDePasse) {
+        return false;
+    }
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user || !userData.user.email) {
+        alert("Session invalide. Veuillez vous reconnecter.");
+        return false;
+    }
+
+    // Client Supabase secondaire sans sauvegarde de session
+    const clientVerification = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+        {
+            auth: {
+                persistSession: false,
+                autoRefreshToken: false,
+                detectSessionInUrl: false
+            }
+        }
+    );
+
+    try {
+
+        const { data, error } =
+            await clientVerification.auth.signInWithPassword({
+                email: userData.user.email,
+                password: motDePasse
+            });
+
+        if (error || !data.user) {
+            return false;
+        }
+
+        return true;
+
+    } catch (e) {
+
+        console.error("ERREUR VERIFICATION MOT DE PASSE:", e);
+        return false;
+    }
+}
+
 // ======================================
 // EFFECTUER UN TRANSFERT CLIENT
 // ======================================

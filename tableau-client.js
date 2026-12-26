@@ -768,3 +768,192 @@ console.log("BONUS PAYES :", payes);
         </div>
     `).join("");
 }
+// ======================================
+// DEMANDE DE CREDIT - CLIENT
+// ======================================
+
+document.getElementById("btnDemanderCredit")
+.addEventListener("click", function() {
+
+    document.getElementById("formulaireDemandeCredit").hidden = false;
+
+});
+
+document.getElementById("btnAnnulerDemandeCredit")
+.addEventListener("click", function() {
+
+    document.getElementById("formulaireDemandeCredit").hidden = true;
+
+});
+
+
+// ======================================
+// ENVOYER UNE DEMANDE DE CREDIT
+// ======================================
+
+document.getElementById("btnEnvoyerDemandeCredit")
+.addEventListener("click", async function() {
+
+    const montant = Number(
+        document.getElementById("montantDemandeCredit").value
+    );
+
+    const duree = Number(
+        document.getElementById("dureeDemandeCredit").value
+    );
+
+    const observation =
+        document.getElementById("observationDemandeCredit").value;
+
+    const message =
+        document.getElementById("messageDemandeCredit");
+
+    if (!montant || montant <= 0 ||
+        !Number.isInteger(duree) || duree <= 0) {
+
+        message.textContent =
+            "Veuillez saisir un montant et une durée valides.";
+        return;
+    }
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        message.textContent =
+            "Session invalide. Veuillez vous reconnecter.";
+        return;
+    }
+
+    const { data: client, error: clientError } =
+        await supabaseClient
+            .from("clients")
+            .select("id")
+            .eq("auth_user_id", userData.user.id)
+            .maybeSingle();
+
+    if (clientError || !client) {
+        message.textContent = "Profil client introuvable.";
+        return;
+    }
+
+    message.textContent = "Envoi de la demande en cours...";
+
+    const { error } = await supabaseClient
+        .from("demandes_credits")
+        .insert({
+            client_id: client.id,
+            montant: montant,
+            duree: duree,
+            observation: observation || null
+        });
+
+    if (error) {
+        console.error("ERREUR DEMANDE CREDIT :", error);
+        message.textContent =
+            "Erreur : " + error.message;
+        return;
+    }
+
+    message.textContent =
+        "Votre demande de crédit a été envoyée avec succès.";
+
+    document.getElementById("montantDemandeCredit").value = "";
+    document.getElementById("dureeDemandeCredit").value = "";
+    document.getElementById("observationDemandeCredit").value = "";
+
+    document.getElementById("formulaireDemandeCredit").hidden = true;
+
+    await chargerMesDemandesCredit();
+});
+
+
+// ======================================
+// CHARGER MES DEMANDES DE CREDIT
+// ======================================
+
+async function chargerMesDemandesCredit() {
+
+    const zone =
+        document.getElementById("listeDemandesCredit");
+
+    zone.textContent = "Chargement de vos demandes...";
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        zone.textContent = "Session invalide.";
+        return;
+    }
+
+    const { data: client, error: clientError } =
+        await supabaseClient
+            .from("clients")
+            .select("id")
+            .eq("auth_user_id", userData.user.id)
+            .maybeSingle();
+
+    if (clientError || !client) {
+        zone.textContent = "Profil client introuvable.";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("demandes_credits")
+        .select("*")
+        .eq("client_id", client.id)
+        .order("date_demande", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        zone.textContent = "Vous n'avez pas encore de demande de crédit.";
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    data.forEach(function(demande) {
+
+        const bloc = document.createElement("div");
+
+        bloc.style.border = "1px solid #ccc";
+        bloc.style.padding = "12px";
+        bloc.style.marginBottom = "10px";
+        bloc.style.borderRadius = "8px";
+
+        let statut = demande.statut;
+
+        if (statut === "EN_ATTENTE") {
+            statut = "EN ATTENTE";
+        } else if (statut === "APPROUVEE") {
+            statut = "APPROUVÉE";
+        } else if (statut === "REFUSEE") {
+            statut = "REFUSÉE";
+        }
+
+        bloc.innerHTML = `
+            <strong>Montant demandé :</strong>
+            ${Number(demande.montant).toLocaleString("fr-FR")} BIF
+            <br>
+            <strong>Durée :</strong> ${demande.duree} mois
+            <br>
+            <strong>Statut :</strong> ${statut}
+            <br>
+            <strong>Date :</strong>
+            ${new Date(demande.date_demande).toLocaleDateString("fr-FR")}
+            ${
+                demande.motif_refus
+                ? "<br><strong>Motif du refus :</strong> " +
+                  demande.motif_refus
+                : ""
+            }
+        `;
+
+        zone.appendChild(bloc);
+    });
+}

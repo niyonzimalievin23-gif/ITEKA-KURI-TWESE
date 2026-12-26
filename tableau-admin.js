@@ -3482,3 +3482,159 @@ const { data, error } = await supabaseClient.functions.invoke(
 }
 
 console.log("FIN TABLEAU ADMIN JS - OK");
+// ======================================
+// DEMANDES DE CREDIT DES CLIENTS - ADMIN
+// ======================================
+
+document.getElementById("btnVoirDemandesCreditsAdmin")
+.addEventListener("click", async function() {
+
+    const zone = document.getElementById("listeDemandesCreditsAdmin");
+    zone.textContent = "Chargement des demandes...";
+
+    const { data: demandes, error } = await supabaseClient
+        .from("demandes_credits")
+        .select("*")
+        .order("date_demande", { ascending: false });
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!demandes || demandes.length === 0) {
+        zone.textContent = "Aucune demande de crédit.";
+        return;
+    }
+
+    const { data: clients, error: erreurClients } = await supabaseClient
+        .from("clients")
+        .select("id, nom_complet, code_client, telephone");
+
+    if (erreurClients) {
+        zone.textContent = "Erreur clients : " + erreurClients.message;
+        return;
+    }
+
+    const tableau = document.createElement("table");
+    const entete = tableau.insertRow();
+
+    [
+        "Date",
+        "Client",
+        "Code Client",
+        "Téléphone",
+        "Montant demandé (BIF)",
+        "Durée",
+        "Observation",
+        "Statut",
+        "Motif du refus",
+        "Actions"
+    ].forEach(function(titre) {
+        const cellule = document.createElement("th");
+        cellule.textContent = titre;
+        entete.appendChild(cellule);
+    });
+
+    demandes.forEach(function(demande) {
+
+        const client = (clients || []).find(
+            c => c.id === demande.client_id
+        );
+
+        const ligne = tableau.insertRow();
+
+        [
+            new Date(demande.date_demande).toLocaleDateString("fr-FR"),
+            client ? client.nom_complet : "",
+            client ? client.code_client : "",
+            client ? client.telephone : "",
+            Number(demande.montant).toLocaleString("fr-FR"),
+            demande.duree + " mois",
+            demande.observation || "",
+            demande.statut,
+            demande.motif_refus || ""
+        ].forEach(function(valeur) {
+            const cellule = ligne.insertCell();
+            cellule.textContent = valeur ?? "";
+        });
+
+        const celluleActions = ligne.insertCell();
+
+        if (demande.statut === "EN_ATTENTE") {
+
+            const btnApprouver = document.createElement("button");
+            btnApprouver.textContent = "APPROUVER";
+
+            btnApprouver.addEventListener("click", async function() {
+
+                if (!confirm("Confirmez-vous l'approbation de cette demande ?")) {
+                    return;
+                }
+
+                const { error } = await supabaseClient.rpc(
+                    "traiter_demande_credit",
+                    {
+                        p_demande_id: demande.id,
+                        p_decision: "APPROUVEE",
+                        p_motif_refus: null
+                    }
+                );
+
+                if (error) {
+                    alert("Erreur : " + error.message);
+                    return;
+                }
+
+                alert("Demande approuvée avec succès.");
+                document.getElementById(
+                    "btnVoirDemandesCreditsAdmin"
+                ).click();
+            });
+
+            const btnRefuser = document.createElement("button");
+            btnRefuser.textContent = "REFUSER";
+
+            btnRefuser.addEventListener("click", async function() {
+
+                const motif = prompt("Indiquez le motif du refus :");
+
+                if (motif === null || motif.trim() === "") {
+                    alert("Le motif du refus est obligatoire.");
+                    return;
+                }
+
+                const { error } = await supabaseClient.rpc(
+                    "traiter_demande_credit",
+                    {
+                        p_demande_id: demande.id,
+                        p_decision: "REFUSEE",
+                        p_motif_refus: motif.trim()
+                    }
+                );
+
+                if (error) {
+                    alert("Erreur : " + error.message);
+                    return;
+                }
+
+                alert("Demande refusée avec succès.");
+                document.getElementById(
+                    "btnVoirDemandesCreditsAdmin"
+                ).click();
+            });
+
+            celluleActions.appendChild(btnApprouver);
+            celluleActions.appendChild(btnRefuser);
+        }
+    });
+
+    zone.replaceChildren(tableau);
+});
+
+// FERMER LA LISTE DES DEMANDES
+
+document.getElementById("btnFermerDemandesCreditsAdmin")
+.addEventListener("click", function() {
+    document.getElementById("listeDemandesCreditsAdmin").innerHTML = "";
+});

@@ -562,7 +562,32 @@ if (!agentConnecte || !agentConnecte.id) {
         return;
     }
 
-    
+    // ======================================
+// CONFIRMATION MOT DE PASSE AGENT
+// ======================================
+
+if (!navigator.onLine) {
+    alert("Connexion Internet requise pour vérifier votre mot de passe. Opération refusée.");
+    return;
+}
+
+const motDePasse = prompt(
+    "Veuillez saisir votre mot de passe pour confirmer le " +
+    typeOperation + " :"
+);
+
+if (motDePasse === null || motDePasse === "") {
+    alert("Opération annulée : mot de passe requis.");
+    return;
+}
+
+const motDePasseValide =
+    await verifierMotDePasseAgent(motDePasse);
+
+if (!motDePasseValide) {
+    alert("Mot de passe incorrect. Opération refusée.");
+    return;
+}
 
   // Banza ubike igikorwa muri telefone
 await window.ItekaOffline.sauvegarderOperationEnAttente(

@@ -581,6 +581,7 @@ if (btnChangerMotDePasse) {
 
 // ======================================
 // BONUS ZANJE - CLIENT
+// BONUS TRANSFERT + BONUS CREDIT
 // ======================================
 
 async function chargerBonusClient(clientId) {
@@ -591,61 +592,99 @@ async function chargerBonusClient(clientId) {
     const historique = document.getElementById("historiqueMesBonus");
 
     historique.textContent = "Chargement des bonus...";
-console.log("BONUS CLIENT ID :", clientId);
-console.log("FONCTION CHARGER BONUS APPELÉE");
-    const { data: compte, error: erreurCompte } =
+
+    // 1. BONUS ZA TRANSFERT
+    const { data: bonusTransfert, error: erreurTransfert } =
         await supabaseClient
-            .from("comptes_bonus_clients")
-            .select("solde")
+            .from("historique_bonus_clients")
+            .select("role_bonus, montant_transfert, pourcentage, montant_bonus, statut, date_bonus, date_paiement")
             .eq("client_id", clientId)
-            .maybeSingle();
+            .order("date_bonus", { ascending: false });
 
-    if (erreurCompte) {
-        historique.textContent = "Erreur de chargement des bonus.";
-        console.error(erreurCompte);
+    if (erreurTransfert) {
+        historique.textContent = "Erreur de chargement des bonus transfert.";
+        console.error(erreurTransfert);
         return;
     }
 
-    const { data, error } = await supabaseClient
-        .from("historique_bonus_clients")
-        .select("role_bonus, montant_transfert, pourcentage, montant_bonus, statut, date_bonus, date_paiement")
-        .eq("client_id", clientId)
-        .order("date_bonus", { ascending: false });
+    // 2. BONUS ZO KWISHURA CREDIT
+    const { data: bonusCredit, error: erreurCredit } =
+        await supabaseClient
+            .from("historique_bonus_credits")
+            .select("credit_id, montant_interet, pourcentage, montant_bonus, date_bonus")
+            .eq("client_id", clientId)
+            .order("date_bonus", { ascending: false });
 
-    if (error) {
-        historique.textContent = "Erreur de chargement de l'historique.";
-        console.error(error);
+    if (erreurCredit) {
+        historique.textContent = "Erreur de chargement des bonus crédit.";
+        console.error(erreurCredit);
         return;
     }
 
-    const bonus = data || [];
+    const transferts = bonusTransfert || [];
+    const credits = bonusCredit || [];
 
-    const total = bonus.reduce((s, b) => s + Number(b.montant_bonus), 0);
+    const totalTransfert = transferts.reduce(
+        (s, b) => s + Number(b.montant_bonus || 0), 0
+    );
 
-    const attente = bonus
+    const totalCredit = credits.reduce(
+        (s, b) => s + Number(b.montant_bonus || 0), 0
+    );
+
+    const total = totalTransfert + totalCredit;
+
+    const attente = transferts
         .filter(b => b.statut === "EN_ATTENTE")
-        .reduce((s, b) => s + Number(b.montant_bonus), 0);
+        .reduce((s, b) => s + Number(b.montant_bonus || 0), 0);
 
-    const payes = bonus
+    const payes = transferts
         .filter(b => b.statut === "PAYE")
-        .reduce((s, b) => s + Number(b.montant_bonus), 0);
+        .reduce((s, b) => s + Number(b.montant_bonus || 0), 0)
+        + totalCredit;
 
     totalGagnes.textContent = total.toLocaleString("fr-FR") + " BIF";
     bonusAttente.textContent = attente.toLocaleString("fr-FR") + " BIF";
     bonusPayes.textContent = payes.toLocaleString("fr-FR") + " BIF";
 
-    if (bonus.length === 0) {
+    // 3. GUSHIRA BONUS ZOSE HAMWE MU HISTORIQUE
+    const liste = [
+        ...transferts.map(b => ({
+            type: "Bonus transfert",
+            description: b.role_bonus === "EXPEDITEUR"
+                ? "Expéditeur"
+                : "Bénéficiaire",
+            montant: b.montant_bonus,
+            pourcentage: b.pourcentage,
+            base: b.montant_transfert,
+            statut: b.statut === "PAYE" ? "Payé" : "En attente",
+            date: b.date_bonus
+        })),
+
+        ...credits.map(b => ({
+            type: "Bonus remboursement crédit",
+            description: "Crédit terminé",
+            montant: b.montant_bonus,
+            pourcentage: b.pourcentage,
+            base: b.montant_interet,
+            statut: "Ajouté à l'épargne",
+            date: b.date_bonus
+        }))
+    ].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    if (liste.length === 0) {
         historique.textContent = "Aucun bonus pour le moment.";
         return;
     }
 
-    historique.innerHTML = bonus.map(b => `
+    historique.innerHTML = liste.map(b => `
         <div class="bonus-item">
-            <p>Type : ${b.role_bonus === "EXPEDITEUR" ? "Expéditeur" : "Bénéficiaire"}</p>
-            <p>Transfert : ${Number(b.montant_transfert).toLocaleString("fr-FR")} BIF</p>
-            <p>Bonus : ${Number(b.montant_bonus).toLocaleString("fr-FR")} BIF (${b.pourcentage}%)</p>
-            <p>Statut : ${b.statut === "PAYE" ? "Payé" : "En attente"}</p>
-            <p>Date : ${new Date(b.date_bonus).toLocaleDateString("fr-FR")}</p>
+            <p>Type : ${b.type}</p>
+            <p>${b.description}</p>
+            <p>Base de calcul : ${Number(b.base).toLocaleString("fr-FR")} BIF</p>
+            <p>Bonus : ${Number(b.montant).toLocaleString("fr-FR")} BIF (${b.pourcentage}%)</p>
+            <p>Statut : ${b.statut}</p>
+            <p>Date : ${new Date(b.date).toLocaleDateString("fr-FR")}</p>
         </div>
     `).join("");
 }

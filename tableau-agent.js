@@ -1235,6 +1235,36 @@ document.getElementById("btnEnregistrerRemboursement")
         return;
     }
 
+    // INTERNET OBLIGATOIRE
+    if (!navigator.onLine) {
+        message.textContent =
+            "Connexion Internet requise pour vérifier votre mot de passe.";
+        return;
+    }
+
+    // DEMANDE MOT DE PASSE
+    const motDePasse = prompt(
+        "Veuillez saisir votre mot de passe pour confirmer le remboursement :"
+    );
+
+    if (motDePasse === null || motDePasse === "") {
+        message.textContent =
+            "Remboursement annulé : mot de passe requis.";
+        return;
+    }
+
+    // VERIFICATION MOT DE PASSE AGENT
+    const motDePasseValide =
+        await verifierMotDePasseAgent(motDePasse);
+
+    if (!motDePasseValide) {
+        message.textContent =
+            "Mot de passe incorrect. Remboursement refusé.";
+
+        alert("Mot de passe incorrect. Aucun remboursement effectué.");
+        return;
+    }
+
     message.textContent = "Enregistrement en cours...";
 
     const { data, error } = await supabaseClient.rpc(
@@ -1268,7 +1298,6 @@ document.getElementById("btnEnregistrerRemboursement")
 
     chargerClientsRemboursement();
 });
-
 // ======================================
 // BOUTON RETOUR AU TABLEAU DE BORD
 // ======================================

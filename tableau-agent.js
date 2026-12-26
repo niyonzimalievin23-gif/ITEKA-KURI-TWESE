@@ -476,7 +476,50 @@ async function chargerClientsEpargne() {
 }
 
 chargerClientsEpargne();
- 
+ // ======================================
+// VERIFICATION MOT DE PASSE AGENT
+// ======================================
+
+async function verifierMotDePasseAgent(motDePasse) {
+
+    if (!motDePasse || !navigator.onLine) {
+        return false;
+    }
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user || !userData.user.email) {
+        alert("Session invalide. Veuillez vous reconnecter.");
+        return false;
+    }
+
+    const clientVerification = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+        {
+            auth: {
+                persistSession: false,
+                autoRefreshToken: false,
+                detectSessionInUrl: false
+            }
+        }
+    );
+
+    try {
+        const { data, error } =
+            await clientVerification.auth.signInWithPassword({
+                email: userData.user.email,
+                password: motDePasse
+            });
+
+        return !error && !!data.user;
+
+    } catch (e) {
+        console.error("ERREUR VERIFICATION MOT DE PASSE AGENT:", e);
+        return false;
+    }
+}
 // ======================================
 // ENREGISTRER UNE OPERATION EPARGNE
 // ======================================

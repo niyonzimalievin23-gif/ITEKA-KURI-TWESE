@@ -73,15 +73,67 @@
 </section>
 
         
-<section id="credits" class="client-section" hidden>
+
+        <section id="credits" class="client-section" hidden>
+
     <h2>Mes Crédits</h2>
+
+    <button type="button" id="btnDemanderCredit">
+        DEMANDER UN CRÉDIT
+    </button>
+
+    <div id="formulaireDemandeCredit" hidden>
+
+        <h3>Nouvelle demande de crédit</h3>
+
+        <label>Montant demandé (BIF)</label>
+        <input
+            type="number"
+            id="montantDemandeCredit"
+            min="1"
+            placeholder="Montant demandé"
+        >
+
+        <label>Durée (mois)</label>
+        <input
+            type="number"
+            id="dureeDemandeCredit"
+            min="1"
+            step="1"
+            placeholder="Nombre de mois"
+        >
+
+        <label>Observation</label>
+        <textarea
+            id="observationDemandeCredit"
+            placeholder="Expliquez votre demande..."
+        ></textarea>
+
+        <button type="button" id="btnEnvoyerDemandeCredit">
+            ENVOYER LA DEMANDE
+        </button>
+
+        <button type="button" id="btnAnnulerDemandeCredit">
+            ANNULER
+        </button>
+
+        <p id="messageDemandeCredit"></p>
+
+    </div>
+
+    <h3>Suivi de mes demandes</h3>
+
+    <div id="listeDemandesCredit">
+        Chargement des demandes...
+    </div>
+
+    <h3>Mes crédits accordés</h3>
 
     <div id="listeCredits">
         Chargement des crédits...
     </div>
+
 </section>
-
-
        <section id="remboursements" class="client-section" hidden>
     <h2>Mes Remboursements</h2>
 

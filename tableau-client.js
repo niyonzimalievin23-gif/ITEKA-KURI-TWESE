@@ -649,7 +649,9 @@ if (erreurCredit) {
     totalGagnes.textContent = total.toLocaleString("fr-FR") + " BIF";
     bonusAttente.textContent = attente.toLocaleString("fr-FR") + " BIF";
     bonusPayes.textContent = payes.toLocaleString("fr-FR") + " BIF";
-
+console.log("TOTAL BONUS GAGNES :", total);
+console.log("BONUS EN ATTENTE :", attente);
+console.log("BONUS PAYES :", payes);
     // 3. GUSHIRA BONUS ZOSE HAMWE MU HISTORIQUE
     const liste = [
         ...transferts.map(b => ({

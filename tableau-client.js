@@ -609,6 +609,8 @@ async function chargerBonusClient(clientId) {
 
     // 2. BONUS ZO KWISHURA CREDIT
     const { data: bonusCredit, error: erreurCredit } =
+        console.log("BONUS CREDIT DATA :", bonusCredit);
+console.log("ERREUR BONUS CREDIT :", erreurCredit);
         await supabaseClient
             .from("historique_bonus_credits")
             .select("credit_id, montant_interet, pourcentage, montant_bonus, date_bonus")

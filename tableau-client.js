@@ -607,21 +607,22 @@ async function chargerBonusClient(clientId) {
         return;
     }
 
-    // 2. BONUS ZO KWISHURA CREDIT
-    const { data: bonusCredit, error: erreurCredit } =
-        console.log("BONUS CREDIT DATA :", bonusCredit);
-console.log("ERREUR BONUS CREDIT :", erreurCredit);
-        await supabaseClient
-            .from("historique_bonus_credits")
-            .select("credit_id, montant_interet, pourcentage, montant_bonus, date_bonus")
-            .eq("client_id", clientId)
-            .order("date_bonus", { ascending: false });
+  // 2. BONUS ZO KWISHURA CREDIT
+const { data: bonusCredit, error: erreurCredit } =
+    await supabaseClient
+        .from("historique_bonus_credits")
+        .select("credit_id, montant_interet, pourcentage, montant_bonus, date_bonus")
+        .eq("client_id", clientId)
+        .order("date_bonus", { ascending: false });
 
-    if (erreurCredit) {
-        historique.textContent = "Erreur de chargement des bonus crédit.";
-        console.error(erreurCredit);
-        return;
-    }
+console.log("BONUS CREDIT DATA :", bonusCredit);
+console.log("ERREUR BONUS CREDIT :", erreurCredit);
+
+if (erreurCredit) {
+    historique.textContent = "Erreur de chargement des bonus crédit.";
+    console.error(erreurCredit);
+    return;
+} 
 
     const transferts = bonusTransfert || [];
     const credits = bonusCredit || [];

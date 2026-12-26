@@ -128,6 +128,7 @@ await chargerEcheances(client.id);
 await chargerRemboursements(client.id);
 console.log("CLIENT ID POUR BONUS :", client.id);
 await chargerBonusClient(client.id);
+await chargerMesDemandesCredit();
 console.log("CHARGEMENT BONUS TERMINÉ");
 
 console.log("APPEL REMBOURSEMENTS EFFECTUÉ");

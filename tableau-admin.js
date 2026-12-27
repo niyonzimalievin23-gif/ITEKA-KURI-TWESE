@@ -3097,7 +3097,9 @@ bonus_client_remboursement_credit:
     bonusClientRemboursementCredit,
 date_modification: new Date().toISOString()
                 })
-                        .eq("id", 1).select("frais_transfert_pourcentage");
+                        .eq("id", 1)
+.select("id, bonus_invitation")
+.single();
             if (error) {
                 message.textContent = "Erreur : " + error.message;
                 return;

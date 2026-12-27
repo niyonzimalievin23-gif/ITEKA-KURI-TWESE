@@ -2990,12 +2990,13 @@ const bonusClientBeneficiaire = Number(
     document.getElementById("bonusClientRemboursementCredit").value
 );
         const frais = [
-            fraisInscription,
-            fraisRetrait,
-            fraisCredit,
-            fraisTenueCompte,
-            fraisTransfert
-        ];
+    fraisInscription,
+    fraisRetrait,
+    fraisCredit,
+    fraisTenueCompte,
+    fraisTransfert,
+    bonusInvitation
+];
 
         if (frais.some(v => !Number.isFinite(v) || v < 0)) {
     message.textContent = "Veuillez entrer des montants valides.";

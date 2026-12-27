@@ -2957,7 +2957,9 @@ if (btnEnregistrerParametres) {
         const fraisCredit = Number(document.getElementById("fraisCredit").value);
         const fraisTenueCompte = Number(document.getElementById("fraisTenueCompte").value);
         const fraisTransfert = Number(document.getElementById("fraisTransfert").value);
-
+const bonusInvitation = Number(
+    document.getElementById("bonusInvitation").value
+);
         const tauxAmende = Number(document.getElementById("tauxAmende").value);
         const tauxInteretRetard = Number(document.getElementById("tauxInteretRetard").value);
         const jourEcheance = Number(document.getElementById("jourEcheance").value);

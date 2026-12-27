@@ -2871,6 +2871,8 @@ async function chargerParametresAdmin() {
     document.getElementById("fraisRetrait").value = data.frais_retrait;
     document.getElementById("fraisCredit").value = data.frais_credit;
     document.getElementById("fraisTenueCompte").value = data.frais_tenue_compte;
+	document.getElementById("bonusInvitation").value =
+    data.bonus_invitation;
     document.getElementById("fraisTransfert").value = data.frais_transfert;
     document.getElementById("tauxAmende").value = data.taux_amende;
     document.getElementById("tauxInteretRetard").value = data.taux_interet_retard;

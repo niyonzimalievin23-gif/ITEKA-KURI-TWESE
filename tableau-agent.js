@@ -1536,27 +1536,30 @@ document.getElementById("btnVoirDemandes")
 
         if (demande.statut === "EN ATTENTE") {
 
-            const accepter = document.createElement("button");
-            accepter.textContent = "Accepter";
+           
+const accepter = document.createElement("button");
+accepter.textContent = "Accepter";
+accepter.dataset.gestionBouton = "agent_accepter_demande";
 
-            accepter.addEventListener("click", async function() {
+accepter.addEventListener("click", async function() {
 
-                const { error } = await supabaseClient.rpc(
-                    "repondre_demande",
-                    {
-                        p_demande_id: demande.id,
-                        p_decision: "ACCEPTEE",
-                        p_reponse: "Demande acceptée par l'Agent"
-                    }
-                );
+    const { error } = await supabaseClient.rpc(
+        "repondre_demande",
+        {
+            p_demande_id: demande.id,
+            p_decision: "ACCEPTEE",
+            p_reponse: "Demande acceptée par l'Agent"
+        }
+    );
 
-                if (error) {
-                    alert("Erreur : " + error.message);
-                } else {
-                    alert("Demande acceptée.");
-                    document.getElementById("btnVoirDemandes").click();
-                }
-            });
+    if (error) {
+        alert("Erreur : " + error.message);
+    } else {
+        alert("Demande acceptée.");
+        document.getElementById("btnVoirDemandes").click();
+    }
+});
+
 
             const refuser = document.createElement("button");
             refuser.textContent = "Refuser";

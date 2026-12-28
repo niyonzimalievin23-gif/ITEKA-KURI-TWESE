@@ -403,7 +403,7 @@ async function chargerGestionBoutons() {
                 cellule.appendChild(choix);
             });
 
-        zone.appendChild(table);
+        zone.appendChild(tableau);
     });
 }
 

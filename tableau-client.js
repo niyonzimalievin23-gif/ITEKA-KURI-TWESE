@@ -961,3 +961,155 @@ async function chargerMesDemandesCredit() {
         zone.appendChild(bloc);
     });
 }
+// ======================================
+// INVITATION / PARRAINAGE - CLIENT
+// ======================================
+
+async function chargerInvitationClient(client) {
+
+    const zoneCode = document.getElementById("monCodeParrainage");
+    const zoneLien = document.getElementById("monLienInvitation");
+    const zoneFilleuls = document.getElementById("listeMesFilleuls");
+
+    if (!zoneCode || !zoneLien || !zoneFilleuls) {
+        return;
+    }
+
+    const code = client.code_parrainage;
+
+    if (!code) {
+        zoneCode.textContent = "Code de parrainage indisponible.";
+        zoneLien.value = "";
+        zoneFilleuls.textContent = "Aucune information disponible.";
+        return;
+    }
+
+    // Kwerekana code
+    zoneCode.textContent = code;
+
+    // Gukora lien y'invitation
+    const urlInvitation = new URL("index.html", window.location.href);
+    urlInvitation.searchParams.set("parrain", code);
+
+    zoneLien.value = urlInvitation.href;
+
+    // Charger les filleuls
+    zoneFilleuls.textContent = "Chargement...";
+
+    const { data, error } = await supabaseClient
+        .from("historique_parrainage")
+        .select("montant_bonus, statut, date_creation, date_paiement")
+        .eq("parrain_id", client.id)
+        .order("date_creation", { ascending: false });
+
+    if (error) {
+        console.error("ERREUR INVITATIONS :", error);
+        zoneFilleuls.textContent =
+            "Erreur de chargement : " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        zoneFilleuls.textContent =
+            "Vous n'avez encore invité personne.";
+        return;
+    }
+
+    zoneFilleuls.innerHTML = "";
+
+    data.forEach(function(invitation) {
+
+        const bloc = document.createElement("div");
+
+        bloc.style.padding = "12px";
+        bloc.style.marginBottom = "10px";
+        bloc.style.border = "1px solid #ddd";
+        bloc.style.borderRadius = "8px";
+
+        bloc.innerHTML = `
+            <p>Bonus : ${
+                Number(invitation.montant_bonus).toLocaleString("fr-FR")
+            } BIF</p>
+
+            <p>Statut : ${
+                invitation.statut === "PAYE"
+                ? "PAYÉ"
+                : "EN ATTENTE"
+            }</p>
+
+            <p>Date : ${
+                new Date(invitation.date_creation).toLocaleDateString("fr-FR")
+            }</p>
+        `;
+
+        zoneFilleuls.appendChild(bloc);
+    });
+}
+
+
+// ======================================
+// COPIER LE CODE D'INVITATION
+// ======================================
+
+document.getElementById("btnCopierCodeParrainage")
+    ?.addEventListener("click", async function() {
+
+        const code = document.getElementById(
+            "monCodeParrainage"
+        ).textContent;
+
+        try {
+            await navigator.clipboard.writeText(code);
+            alert("Code copié avec succès !");
+        } catch (e) {
+            alert("Impossible de copier le code.");
+        }
+    });
+
+
+// ======================================
+// COPIER LE LIEN D'INVITATION
+// ======================================
+
+document.getElementById("btnCopierLienInvitation")
+    ?.addEventListener("click", async function() {
+
+        const lien = document.getElementById(
+            "monLienInvitation"
+        ).value;
+
+        try {
+            await navigator.clipboard.writeText(lien);
+            alert("Lien copié avec succès !");
+        } catch (e) {
+            alert("Impossible de copier le lien.");
+        }
+    });
+
+
+// ======================================
+// PARTAGER SUR WHATSAPP
+// ======================================
+
+document.getElementById("btnPartagerInvitation")
+    ?.addEventListener("click", function() {
+
+        const code = document.getElementById(
+            "monCodeParrainage"
+        ).textContent;
+
+        const lien = document.getElementById(
+            "monLienInvitation"
+        ).value;
+
+        const message =
+            "Rejoignez ITEKA KURI TWESE avec mon code d'invitation : " +
+            code +
+            "\n\nOuvrez ce lien : " +
+            lien;
+
+        const whatsapp =
+            "https://wa.me/?text=" + encodeURIComponent(message);
+
+        window.open(whatsapp, "_blank");
+    });

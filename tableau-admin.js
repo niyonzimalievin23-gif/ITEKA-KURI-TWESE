@@ -305,6 +305,113 @@ await chargerDemandesAppareilsAdmin();
 verifierAdmin();
 
 
+// ==========================================
+// GESTION DES BOUTONS AGENT / CLIENT
+// ==========================================
+
+async function chargerGestionBoutons() {
+
+    const zone = document.getElementById("listeGestionBoutons");
+
+    if (!zone) return;
+
+    zone.textContent = "Chargement des boutons...";
+
+    const { data: boutons, error } = await supabaseClient
+        .from("gestion_boutons")
+        .select("id, audience, bouton_id, libelle, etat")
+        .order("audience")
+        .order("libelle");
+
+    if (error) {
+        zone.textContent = "Erreur : " + error.message;
+        return;
+    }
+
+    if (!boutons || boutons.length === 0) {
+        zone.textContent = "Aucun bouton trouvé.";
+        return;
+    }
+
+    zone.replaceChildren();
+
+    ["AGENT", "CLIENT"].forEach(function(audience) {
+
+        const titre = document.createElement("h3");
+        titre.textContent = audience === "AGENT"
+            ? "Boutons Agent"
+            : "Boutons Client";
+
+        zone.appendChild(titre);
+
+        const tableau = document.createElement("table");
+        const entete = tableau.insertRow();
+
+        ["Bouton", "État", "Modifier"].forEach(function(t) {
+            const th = document.createElement("th");
+            th.textContent = t;
+            entete.appendChild(th);
+        });
+
+        boutons
+            .filter(function(b) {
+                return b.audience === audience;
+            })
+            .forEach(function(bouton) {
+
+                const ligne = tableau.insertRow();
+
+                ligne.insertCell().textContent = bouton.libelle;
+
+                ligne.insertCell().textContent = bouton.etat;
+
+                const cellule = ligne.insertCell();
+
+                const choix = document.createElement("select");
+
+                ["ACTIF", "MASQUE", "DESACTIVE"].forEach(function(etat) {
+                    const option = document.createElement("option");
+                    option.value = etat;
+                    option.textContent = etat;
+                    choix.appendChild(option);
+                });
+
+                choix.value = bouton.etat;
+
+                choix.addEventListener("change", async function() {
+
+                    const { error } = await supabaseClient
+                        .from("gestion_boutons")
+                        .update({
+                            etat: choix.value,
+                            date_modification: new Date().toISOString()
+                        })
+                        .eq("id", bouton.id);
+
+                    if (error) {
+                        alert("Erreur : " + error.message);
+                        choix.value = bouton.etat;
+                        return;
+                    }
+
+                    bouton.etat = choix.value;
+                    ligne.cells[1].textContent = bouton.etat;
+
+                    alert("État du bouton modifié avec succès. Les utilisateurs doivent actualiser leur page.");
+                });
+
+                cellule.appendChild(choix);
+            });
+
+        zone.appendChild(table);
+    });
+}
+
+document.getElementById("btnChargerGestionBoutons")
+    ?.addEventListener("click", chargerGestionBoutons);
+
+chargerGestionBoutons();
+
 document.getElementById("btnVoirAgents").addEventListener("click", async function() {
 
     const zone = document.getElementById("listeAgents");

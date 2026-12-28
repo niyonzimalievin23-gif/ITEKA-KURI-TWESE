@@ -1561,27 +1561,29 @@ accepter.addEventListener("click", async function() {
 });
 
 
-            const refuser = document.createElement("button");
-            refuser.textContent = "Refuser";
+const refuser = document.createElement("button");
+refuser.textContent = "Refuser";
+refuser.dataset.gestionBouton = "agent_refuser_demande";
 
-            refuser.addEventListener("click", async function() {
+refuser.addEventListener("click", async function() {
 
-                const { error } = await supabaseClient.rpc(
-                    "repondre_demande",
-                    {
-                        p_demande_id: demande.id,
-                        p_decision: "REFUSEE",
-                        p_reponse: "Demande refusée par l'Agent"
-                    }
-                );
+    const { error } = await supabaseClient.rpc(
+        "repondre_demande",
+        {
+            p_demande_id: demande.id,
+            p_decision: "REFUSEE",
+            p_reponse: "Demande refusée par l'Agent"
+        }
+    );
 
-                if (error) {
-                    alert("Erreur : " + error.message);
-                } else {
-                    alert("Demande refusée.");
-                    document.getElementById("btnVoirDemandes").click();
-                }
-            });
+    if (error) {
+        alert("Erreur : " + error.message);
+    } else {
+        alert("Demande refusée.");
+        document.getElementById("btnVoirDemandes").click();
+    }
+});
+
 
             bloc.appendChild(accepter);
             bloc.appendChild(refuser);

@@ -109,7 +109,7 @@ async function verifierClient() {
     const { data: client, error: clientError } =
         await supabaseClient
             .from("clients")
-            .select("id, code_client, nom_complet, telephone")
+            .select("id, code_client, nom_complet, telephone, code_parrainage")
             .eq("auth_user_id", user.id)
             .maybeSingle();
 

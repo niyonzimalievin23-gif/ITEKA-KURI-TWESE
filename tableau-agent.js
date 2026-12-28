@@ -169,6 +169,7 @@ document.getElementById("btnEnregistrerClient").addEventListener("click", async 
     const code = document.getElementById("codeClient").value.trim();
     const nom = document.getElementById("nomClient").value.trim();
     const telephone = document.getElementById("telephoneClient").value.trim();
+    const telephoneParrain = document.getElementById("telephoneParrainClient").value.trim();
     const adresse = document.getElementById("adresseClient").value.trim();
     const numeroPiece = document.getElementById("numeroPieceClient").value.trim();
     const dateInscription = document.getElementById("dateInscriptionClient").value;

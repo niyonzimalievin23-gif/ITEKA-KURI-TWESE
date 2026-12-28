@@ -1832,3 +1832,25 @@ if (btnMenuCommissions) {
             Number(compte.solde).toLocaleString("fr-FR") + " BIF";
     });
 }
+// ==========================================
+// RECEVOIR LE CODE D'INVITATION
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const codeInvitation = sessionStorage.getItem(
+        "code_parrainage_recu"
+    );
+
+    const champParrain = document.getElementById(
+        "telephoneParrainClient"
+    );
+
+    if (codeInvitation && champParrain) {
+        champParrain.value = codeInvitation;
+
+        sessionStorage.removeItem(
+            "code_parrainage_recu"
+        );
+    }
+});

@@ -326,7 +326,7 @@ clients.forEach(function(client) {
         bouton.disabled = true;
     } else {
         bouton.textContent = "Créer compte Client";
-
+bouton.dataset.gestionBouton = "agent_creer_compte_client";
         bouton.addEventListener("click", async function() {
 
             const confirmation = confirm(

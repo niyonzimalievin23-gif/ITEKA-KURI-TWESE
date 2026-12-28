@@ -174,10 +174,16 @@ document.getElementById("btnEnregistrerClient").addEventListener("click", async 
     const numeroPiece = document.getElementById("numeroPieceClient").value.trim();
     const dateInscription = document.getElementById("dateInscriptionClient").value;
 
-    if (!code || !nom || !telephone || !dateInscription) {
-        alert("Veuillez remplir les champs obligatoires.");
-        return;
-    }
+    if (
+    !code ||
+    !nom ||
+    !telephone ||
+    !telephoneParrain ||
+    !dateInscription
+) {
+    alert("Veuillez remplir tous les champs obligatoires, y compris le téléphone du parrain.");
+    return;
+}
 
     const { data: userData, error: userError } =
         await supabaseClient.auth.getUser();

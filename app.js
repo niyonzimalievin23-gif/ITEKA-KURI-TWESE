@@ -20,6 +20,22 @@ if (!deviceId || deviceId.length < 20) {
     deviceId = crypto.randomUUID();
     localStorage.setItem("device_id", deviceId);
 }
+// ==========================================
+// CODE D'INVITATION REÇU PAR LIEN
+// ==========================================
+
+const parametresInvitation =
+    new URLSearchParams(window.location.search);
+
+const codeInvitation =
+    parametresInvitation.get("parrain");
+
+if (codeInvitation) {
+    sessionStorage.setItem(
+        "code_parrainage_recu",
+        codeInvitation.trim()
+    );
+}
 const loginForm = document.getElementById("loginForm");
 const identificationForm = document.getElementById("identificationForm");
 

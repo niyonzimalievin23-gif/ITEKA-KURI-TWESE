@@ -199,18 +199,25 @@ document.getElementById("btnEnregistrerClient").addEventListener("click", async 
         return;
     }
 
-    const { error } = await supabaseClient
-        .from("clients")
-        .insert({
-            agent_id: agent.id,
-            code_client: code,
-            nom_complet: nom,
-            telephone: telephone,
-            adresse: adresse,
-            numero_piece: numeroPiece,
-            date_inscription: dateInscription,
-            actif: true
-        });
+    const { data, error } = await supabaseClient.rpc(
+    "enregistrer_nouveau_client",
+    {
+        p_code_client: code,
+        p_nom_complet: nom,
+        p_telephone: telephone,
+        p_telephone_parrain: telephoneParrain,
+        p_adresse: adresse,
+        p_numero_piece: numeroPiece,
+        p_date_inscription: dateInscription
+    }
+);
+
+if (error) {
+    alert("Erreur : " + error.message);
+    return;
+}
+
+alert("Client enregistré avec succès !");
 
     if (error) {
         alert("Erreur : " + error.message);

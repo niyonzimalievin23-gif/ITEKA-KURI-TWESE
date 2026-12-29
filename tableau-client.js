@@ -1207,6 +1207,7 @@ document.getElementById("btnPartagerInvitation")
 
         window.open(whatsapp, "_blank");
     });
+
 // ==========================================
 // SYNCHRONISER LES TRANSFERTS CLIENTS
 // ==========================================
@@ -1230,6 +1231,29 @@ async function synchroniserTransfertsClientsEnAttente() {
                 window.clientConnecte.id
             );
 
+        if (!operations || operations.length === 0) {
+            console.log("Aucun transfert en attente.");
+            return;
+        }
+
+        // Demander le mot de passe avant synchronisation
+        const motDePasse = prompt(
+            "Des transferts sont en attente. Veuillez saisir votre mot de passe pour les confirmer :"
+        );
+
+        if (!motDePasse) {
+            console.log("Synchronisation annulée. Demandes conservées.");
+            return;
+        }
+
+        const motDePasseValide =
+            await verifierMotDePasseClient(motDePasse);
+
+        if (!motDePasseValide) {
+            alert("Mot de passe incorrect. Les transferts restent en attente.");
+            return;
+        }
+
         for (const operation of operations) {
 
             if (!navigator.onLine) break;
@@ -1244,11 +1268,21 @@ async function synchroniserTransfertsClientsEnAttente() {
             );
 
             if (error) {
-                console.error("ERREUR TRANSFERT :", error);
+                console.error(
+                    "ERREUR TRANSFERT :",
+                    operation.operation_id,
+                    error
+                );
                 continue;
             }
 
-            if (!data || !data.success) continue;
+            if (!data || !data.success) {
+                console.error(
+                    "TRANSFERT NON CONFIRMÉ :",
+                    operation.operation_id
+                );
+                continue;
+            }
 
             await window.ItekaOffline.supprimerTransfertClientSynchronise(
                 operation.operation_id

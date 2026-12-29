@@ -438,6 +438,7 @@ boutonsMenus.forEach(function(bouton) {
 
 });
 
+
 // ======================================
 // VERIFICATION MOT DE PASSE CLIENT
 // ======================================
@@ -456,7 +457,8 @@ async function verifierMotDePasseClient(motDePasse) {
         return false;
     }
 
-    // Client Supabase secondaire sans sauvegarde de session
+    const utilisateurActuel = userData.user;
+
     const clientVerification = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_ANON_KEY,
@@ -473,13 +475,40 @@ async function verifierMotDePasseClient(motDePasse) {
 
         const { data, error } =
             await clientVerification.auth.signInWithPassword({
-                email: userData.user.email,
+                email: utilisateurActuel.email,
                 password: motDePasse
             });
 
-        if (error || !data.user) {
+        if (
+            error ||
+            !data.user ||
+            !data.session ||
+            data.user.id !== utilisateurActuel.id
+        ) {
             return false;
         }
+
+        // Kuvugurura session ikoreshwa na supabaseClient nyamukuru
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.setSession({
+                access_token: data.session.access_token,
+                refresh_token: data.session.refresh_token
+            });
+
+        if (
+            sessionError ||
+            !sessionData.session ||
+            !sessionData.user ||
+            sessionData.user.id !== utilisateurActuel.id
+        ) {
+            console.error(
+                "ERREUR MISE A JOUR SESSION :",
+                sessionError
+            );
+            return false;
+        }
+
+        console.log("MOT DE PASSE VERIFIE ET SESSION ACTUALISEE.");
 
         return true;
 
@@ -489,7 +518,6 @@ async function verifierMotDePasseClient(motDePasse) {
         return false;
     }
 }
-
 
 // ======================================
 // EFFECTUER UN TRANSFERT CLIENT

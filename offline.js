@@ -176,7 +176,45 @@ async function sauvegarderTransfertClientOffline(
         transaction.onerror = () => reject(transaction.error);
     });
 }
+async function lireTransfertsClientsEnAttente(clientId) {
+    const db = await ouvrirBaseOffline();
 
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(
+            "operations_clients",
+            "readonly"
+        );
+
+        const request = transaction
+            .objectStore("operations_clients")
+            .getAll();
+
+        request.onsuccess = () => {
+            resolve(request.result.filter(operation =>
+                operation.client_id === clientId &&
+                operation.statut === "EN_ATTENTE"
+            ));
+        };
+
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function supprimerTransfertClientSynchronise(operationId) {
+    const db = await ouvrirBaseOffline();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(
+            "operations_clients",
+            "readwrite"
+        );
+
+        transaction.objectStore("operations_clients").delete(operationId);
+
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+    });
+}
 window.ItekaOffline = {
     sauvegarderDonneesOffline,
     lireDonneesOffline,

@@ -4,7 +4,7 @@
 // ==========================================
 
 const DB_NAME = "ITEKA_KURI_TWESE_OFFLINE";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function ouvrirBaseOffline() {
     return new Promise((resolve, reject) => {

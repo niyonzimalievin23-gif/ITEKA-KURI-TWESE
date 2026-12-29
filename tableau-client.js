@@ -486,6 +486,7 @@ async function verifierMotDePasseClient(motDePasse) {
     }
 }
 
+
 // ======================================
 // EFFECTUER UN TRANSFERT CLIENT
 // ======================================
@@ -515,8 +516,13 @@ if (btnTransfert) {
             return;
         }
 
-        if (!montant || montant <= 0) {
+        if (!Number.isInteger(montant) || montant <= 0) {
             message.textContent = "Montant invalide.";
+            return;
+        }
+
+        if (!window.clientConnecte || !window.clientConnecte.id) {
+            message.textContent = "Profil client introuvable.";
             return;
         }
 
@@ -527,69 +533,125 @@ if (btnTransfert) {
             return;
         }
 
-        const motDePasse = prompt(
-            "Veuillez saisir votre mot de passe pour confirmer le transfert :"
-        );
-
-        if (motDePasse === null || motDePasse === "") {
-            message.textContent =
-                "Transfert annulé : mot de passe requis.";
-            return;
-        }
-
-        message.textContent = "Vérification du mot de passe...";
-
-        const motDePasseValide =
-            await verifierMotDePasseClient(motDePasse);
-
-        if (!motDePasseValide) {
-            message.textContent =
-                "Mot de passe incorrect. Transfert refusé.";
-            alert("Mot de passe incorrect. Aucun transfert effectué.");
-            return;
-        }
-
         btnTransfert.disabled = true;
-        message.textContent = "Transfert en cours...";
 
-        const { data, error } = await supabaseClient.rpc(
-            "effectuer_transfert_client",
-            {
-                p_code_destinataire: code,
-                p_montant: montant
+        try {
+
+            // ==================================
+            // MODE HORS LIGNE
+            // ==================================
+
+            if (!navigator.onLine) {
+
+                const operationId = crypto.randomUUID();
+
+                if (
+                    !window.ItekaOffline ||
+                    !window.ItekaOffline.sauvegarderTransfertClientOffline
+                ) {
+                    throw new Error("Module de stockage hors ligne indisponible.");
+                }
+
+                await window.ItekaOffline.sauvegarderTransfertClientOffline(
+                    window.clientConnecte.id,
+                    code,
+                    montant,
+                    operationId
+                );
+
+                message.textContent =
+                    "Demande de transfert enregistrée hors ligne. " +
+                    "Elle sera envoyée lorsque la connexion Internet reviendra. " +
+                    "Le transfert n'est pas encore effectué.";
+
+                document.getElementById("codeDestinataire").value = "";
+                document.getElementById("montantTransfert").value = "";
+
+                return;
             }
-        );
 
-        btnTransfert.disabled = false;
+            // ==================================
+            // MODE EN LIGNE : VERIFICATION
+            // ==================================
 
-        if (error) {
+            const motDePasse = prompt(
+                "Veuillez saisir votre mot de passe pour confirmer le transfert :"
+            );
+
+            if (motDePasse === null || motDePasse === "") {
+                message.textContent =
+                    "Transfert annulé : mot de passe requis.";
+                return;
+            }
+
+            message.textContent = "Vérification du mot de passe...";
+
+            const motDePasseValide =
+                await verifierMotDePasseClient(motDePasse);
+
+            if (!motDePasseValide) {
+                message.textContent =
+                    "Mot de passe incorrect. Transfert refusé.";
+                alert("Mot de passe incorrect. Aucun transfert effectué.");
+                return;
+            }
+
+            // ==================================
+            // EXECUTION AVEC IDENTIFIANT UNIQUE
+            // ==================================
+
+            const operationId = crypto.randomUUID();
+
+            message.textContent = "Transfert en cours...";
+
+            const { data, error } = await supabaseClient.rpc(
+                "effectuer_transfert_client_offline",
+                {
+                    p_operation_id: operationId,
+                    p_code_destinataire: code,
+                    p_montant: montant
+                }
+            );
+
+            if (error) {
+                message.textContent = "Erreur : " + error.message;
+                return;
+            }
+
+            if (!data || !data.success) {
+                message.textContent = "Transfert non effectué.";
+                return;
+            }
+
+            message.textContent =
+                "Transfert effectué avec succès ! " +
+                "Destinataire : " + data.destinataire +
+                " | Montant : " +
+                Number(data.montant).toLocaleString("fr-FR") +
+                " BIF | Frais : " +
+                Number(data.frais).toLocaleString("fr-FR") +
+                " BIF";
+
+            document.getElementById("codeDestinataire").value = "";
+            document.getElementById("montantTransfert").value = "";
+
+            await verifierClient();
+
+        } catch (error) {
+
             message.textContent =
                 "Erreur : " + error.message;
-            return;
+
+        } finally {
+
+            btnTransfert.disabled = false;
+
         }
-
-        if (!data || !data.success) {
-            message.textContent = "Transfert non effectué.";
-            return;
-        }
-
-        message.textContent =
-            "Transfert effectué avec succès ! " +
-            "Destinataire : " + data.destinataire +
-            " | Montant : " +
-            Number(data.montant).toLocaleString("fr-FR") +
-            " BIF | Frais : " +
-            Number(data.frais).toLocaleString("fr-FR") +
-            " BIF";
-
-        document.getElementById("codeDestinataire").value = "";
-        document.getElementById("montantTransfert").value = "";
-
-        await verifierClient();
 
     });
 
 }
+
 // ======================================
 // CHANGER LE MOT DE PASSE DU CLIENT
 // ======================================

@@ -183,5 +183,12 @@ window.ItekaOffline = {
     lireOperationsEnAttente,
     supprimerOperationSynchronisee
 };
-
+window.ItekaOffline = {
+    sauvegarderDonneesOffline,
+    lireDonneesOffline,
+    sauvegarderOperationEnAttente,
+    lireOperationsEnAttente,
+    supprimerOperationSynchronisee,
+    sauvegarderTransfertClientOffline
+};
 console.log("ITEKA KURI TWESE : Module Offline prêt.");

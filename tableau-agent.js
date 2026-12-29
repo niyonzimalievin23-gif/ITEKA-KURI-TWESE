@@ -556,7 +556,10 @@ try {
     const clientId = document.getElementById("clientEpargne").value;
     const typeOperation = document.getElementById("typeOperationEpargne").value;
     const montant = Number(document.getElementById("montantEpargne").value);
-    const dateOperation = document.getElementById("dateEpargne").value;
+    const dateOperation = new Date(
+    document.getElementById("dateEpargne").value + "T" +
+    new Date().toTimeString().slice(0, 8)
+).toISOString();
     const observation = document.getElementById("observationEpargne").value;
 if (!operationEpargneIdEnCours) {
     operationEpargneIdEnCours = crypto.randomUUID();

@@ -136,7 +136,46 @@ async function supprimerOperationSynchronisee(operationId) {
         transaction.onerror = () => reject(transaction.error);
     });
 }
+// ==========================================
+// KUBIKA TRANSFERT CLIENT OFFLINE
+// ==========================================
 
+async function sauvegarderTransfertClientOffline(
+    clientId,
+    codeDestinataire,
+    montant,
+    operationId
+) {
+    if (!clientId || !codeDestinataire || !montant || !operationId) {
+        throw new Error("Informations du transfert manquantes.");
+    }
+
+    const db = await ouvrirBaseOffline();
+
+    const operation = {
+        operation_id: operationId,
+        client_id: clientId,
+        type: "TRANSFERT",
+        donnees: {
+            code_destinataire: codeDestinataire,
+            montant: montant
+        },
+        statut: "EN_ATTENTE",
+        date: new Date().toISOString()
+    };
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(
+            "operations_clients",
+            "readwrite"
+        );
+
+        transaction.objectStore("operations_clients").add(operation);
+
+        transaction.oncomplete = () => resolve(operationId);
+        transaction.onerror = () => reject(transaction.error);
+    });
+}
 window.ItekaOffline = {
     sauvegarderDonneesOffline,
     lireDonneesOffline,

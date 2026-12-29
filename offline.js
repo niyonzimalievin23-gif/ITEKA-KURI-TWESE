@@ -176,13 +176,7 @@ async function sauvegarderTransfertClientOffline(
         transaction.onerror = () => reject(transaction.error);
     });
 }
-window.ItekaOffline = {
-    sauvegarderDonneesOffline,
-    lireDonneesOffline,
-    sauvegarderOperationEnAttente,
-    lireOperationsEnAttente,
-    supprimerOperationSynchronisee
-};
+
 window.ItekaOffline = {
     sauvegarderDonneesOffline,
     lireDonneesOffline,

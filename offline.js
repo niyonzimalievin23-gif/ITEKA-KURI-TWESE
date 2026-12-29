@@ -24,6 +24,11 @@ function ouvrirBaseOffline() {
                     keyPath: "operation_id"
                 });
             }
+            if (!db.objectStoreNames.contains("operations_clients")) {
+    db.createObjectStore("operations_clients", {
+        keyPath: "operation_id"
+    });
+}
         };
 
         request.onsuccess = function() {

@@ -117,7 +117,7 @@ async function verifierClient() {
         alert("Profil Client introuvable.");
         return;
     }
-
+window.clientConnecte = client;
     document.getElementById("messageClient").textContent =
         "Bienvenue " + client.nom_complet +
         " | Code Client : " + client.code_client +

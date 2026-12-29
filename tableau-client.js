@@ -439,6 +439,35 @@ boutonsMenus.forEach(function(bouton) {
 });
 
 
+
+// ======================================
+// CLIENT UNIQUE POUR VERIFICATION MOT DE PASSE
+// ======================================
+
+let clientVerificationMotDePasse = null;
+
+function obtenirClientVerificationMotDePasse() {
+
+    if (!clientVerificationMotDePasse) {
+
+        clientVerificationMotDePasse = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            {
+                auth: {
+                    persistSession: false,
+                    autoRefreshToken: false,
+                    detectSessionInUrl: false,
+                    storageKey: "iteka-verification-mot-de-passe"
+                }
+            }
+        );
+    }
+
+    return clientVerificationMotDePasse;
+}
+
+
 // ======================================
 // VERIFICATION MOT DE PASSE CLIENT
 // ======================================
@@ -459,19 +488,10 @@ async function verifierMotDePasseClient(motDePasse) {
 
     const utilisateurActuel = userData.user;
 
-    const clientVerification = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY,
-        {
-            auth: {
-                persistSession: false,
-                autoRefreshToken: false,
-                detectSessionInUrl: false
-            }
-        }
-    );
-
     try {
+
+        const clientVerification =
+            obtenirClientVerificationMotDePasse();
 
         const { data, error } =
             await clientVerification.auth.signInWithPassword({
@@ -488,7 +508,6 @@ async function verifierMotDePasseClient(motDePasse) {
             return false;
         }
 
-        // Kuvugurura session ikoreshwa na supabaseClient nyamukuru
         const { data: sessionData, error: sessionError } =
             await supabaseClient.auth.setSession({
                 access_token: data.session.access_token,
@@ -516,6 +535,7 @@ async function verifierMotDePasseClient(motDePasse) {
 
         console.error("ERREUR VERIFICATION MOT DE PASSE:", e);
         return false;
+
     }
 }
 

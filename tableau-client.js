@@ -135,6 +135,10 @@ await chargerMesDemandesCredit();
 console.log("CHARGEMENT BONUS TERMINÉ");
 
 console.log("APPEL REMBOURSEMENTS EFFECTUÉ");
+
+if (navigator.onLine) {
+    await synchroniserTransfertsClientsEnAttente();
+}
 }
 
 // ======================================

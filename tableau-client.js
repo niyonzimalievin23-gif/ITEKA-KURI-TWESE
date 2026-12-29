@@ -1179,3 +1179,74 @@ document.getElementById("btnPartagerInvitation")
 
         window.open(whatsapp, "_blank");
     });
+// ==========================================
+// SYNCHRONISER LES TRANSFERTS CLIENTS
+// ==========================================
+
+let synchronisationTransfertsClientsEnCours = false;
+
+async function synchroniserTransfertsClientsEnAttente() {
+
+    if (!navigator.onLine) return;
+
+    if (!window.clientConnecte || !window.clientConnecte.id) return;
+
+    if (synchronisationTransfertsClientsEnCours) return;
+
+    synchronisationTransfertsClientsEnCours = true;
+
+    try {
+
+        const operations =
+            await window.ItekaOffline.lireTransfertsClientsEnAttente(
+                window.clientConnecte.id
+            );
+
+        for (const operation of operations) {
+
+            if (!navigator.onLine) break;
+
+            const { data, error } = await supabaseClient.rpc(
+                "effectuer_transfert_client_offline",
+                {
+                    p_operation_id: operation.operation_id,
+                    p_code_destinataire: operation.donnees.code_destinataire,
+                    p_montant: operation.donnees.montant
+                }
+            );
+
+            if (error) {
+                console.error("ERREUR TRANSFERT :", error);
+                continue;
+            }
+
+            if (!data || !data.success) continue;
+
+            await window.ItekaOffline.supprimerTransfertClientSynchronise(
+                operation.operation_id
+            );
+
+            console.log(
+                "TRANSFERT SYNCHRONISÉ :",
+                operation.operation_id
+            );
+        }
+
+        await chargerEpargnes(window.clientConnecte.id);
+
+    } catch (error) {
+
+        console.error("ERREUR SYNCHRONISATION :", error);
+
+    } finally {
+
+        synchronisationTransfertsClientsEnCours = false;
+
+    }
+}
+
+
+// Détecter le retour d'Internet
+window.addEventListener("online", function() {
+    synchroniserTransfertsClientsEnAttente();
+});

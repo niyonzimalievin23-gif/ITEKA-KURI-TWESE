@@ -3214,8 +3214,10 @@ if (!Number.isFinite(bonusClientRemboursementCredit) ||
                     frais_inscription: fraisInscription,
                     frais_retrait: fraisRetrait,
                     frais_credit: fraisCredit,
-                    frais_tenue_compte: fraisTenueCompte,
-					bonus_invitation: bonusInvitation,
+taux_interet_credit: tauxInteretCredit,
+periode_inactivite: periodeInactivite,
+frais_tenue_compte: fraisTenueCompte,
+bonus_invitation: bonusInvitation,
                     frais_transfert: fraisTransfert,
 
                     taux_amende: tauxAmende,

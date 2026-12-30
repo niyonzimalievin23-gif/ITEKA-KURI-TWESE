@@ -127,7 +127,7 @@ function demarrerSurveillanceInactivite() {
 }
 
 chargerDelaiInactivite();
-
+}
 // ==========================================
 // TENUE DE COMPTE - CHARGER HISTORIQUE ADMIN
 // ==========================================

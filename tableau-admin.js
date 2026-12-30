@@ -3112,12 +3112,11 @@ const bonusClientBeneficiaire = Number(
 		const bonusClientRemboursementCredit = Number(
     document.getElementById("bonusClientRemboursementCredit").value
 );
-        const frais = [
+ const frais = [
     fraisInscription,
     fraisRetrait,
     fraisCredit,
     fraisTenueCompte,
-    fraisTransfert,
     bonusInvitation
 ];
 

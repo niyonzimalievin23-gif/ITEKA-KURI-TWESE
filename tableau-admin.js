@@ -2980,7 +2980,11 @@ async function chargerParametresAdmin() {
     document.getElementById("fraisTenueCompte").value = data.frais_tenue_compte;
 	document.getElementById("bonusInvitation").value =
     data.bonus_invitation;
-    document.getElementById("fraisTransfert").value = data.frais_transfert;
+    document.getElementById("tauxInteretCredit").value =
+    data.taux_interet_credit;
+
+document.getElementById("periodeInactivite").value =
+    data.periode_inactivite;
     document.getElementById("tauxAmende").value = data.taux_amende;
     document.getElementById("tauxInteretRetard").value = data.taux_interet_retard;
     document.getElementById("jourEcheance").value = data.jour_echeance;

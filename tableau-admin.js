@@ -3065,9 +3065,21 @@ if (btnEnregistrerParametres) {
 
         const fraisInscription = Number(document.getElementById("fraisInscription").value);
         const fraisRetrait = Number(document.getElementById("fraisRetrait").value);
-        const fraisCredit = Number(document.getElementById("fraisCredit").value);
-        const fraisTenueCompte = Number(document.getElementById("fraisTenueCompte").value);
-        const fraisTransfert = Number(document.getElementById("fraisTransfert").value);
+        const fraisCredit = Number(
+    document.getElementById("fraisCredit").value
+);
+
+const tauxInteretCredit = Number(
+    document.getElementById("tauxInteretCredit").value
+);
+
+const periodeInactivite = Number(
+    document.getElementById("periodeInactivite").value
+);
+
+const fraisTenueCompte = Number(
+    document.getElementById("fraisTenueCompte").value
+);
 const bonusInvitation = Number(
     document.getElementById("bonusInvitation").value
 );

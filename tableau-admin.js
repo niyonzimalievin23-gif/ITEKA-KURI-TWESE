@@ -3124,7 +3124,26 @@ const bonusClientBeneficiaire = Number(
     message.textContent = "Veuillez entrer des montants valides.";
     return;
 }
+if (!Number.isFinite(fraisCredit) ||
+    fraisCredit < 0 || fraisCredit > 100) {
+    message.textContent =
+        "Le frais de demande de crédit doit être entre 0 et 100%.";
+    return;
+}
 
+if (!Number.isFinite(tauxInteretCredit) ||
+    tauxInteretCredit < 0 || tauxInteretCredit > 100) {
+    message.textContent =
+        "Le taux d'intérêt crédit doit être entre 0 et 100%.";
+    return;
+}
+
+if (!Number.isInteger(periodeInactivite) ||
+    periodeInactivite < 1) {
+    message.textContent =
+        "La période d'inactivité doit être un nombre entier supérieur à 0.";
+    return;
+}
 if (!Number.isFinite(fraisRetrait) ||
     fraisRetrait < 0 || fraisRetrait > 100) {
     message.textContent =

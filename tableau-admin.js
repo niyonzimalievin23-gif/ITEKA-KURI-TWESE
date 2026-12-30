@@ -12,12 +12,54 @@ const supabaseClient = window.supabase.createClient(
     }
 );
 // ==========================================
-// DECONNEXION AUTOMATIQUE APRES 5 MINUTES
-// D'INACTIVITE
+// DECONNEXION AUTOMATIQUE APRES INACTIVITE
+// PARAMETRE DEFINI PAR ADMIN
 // ==========================================
 
-const DELAI_INACTIVITE = 5 * 60 * 1000;
+let DELAI_INACTIVITE = 5 * 60 * 1000;
 let minuterieInactivite;
+
+async function chargerDelaiInactivite() {
+
+    if (navigator.onLine) {
+
+        const { data, error } = await supabaseClient
+            .from("parametres")
+            .select("periode_inactivite")
+            .eq("id", 1)
+            .single();
+
+        if (!error && data &&
+            Number.isInteger(Number(data.periode_inactivite)) &&
+            Number(data.periode_inactivite) >= 1) {
+
+            DELAI_INACTIVITE =
+                Number(data.periode_inactivite) * 60 * 1000;
+
+            sessionStorage.setItem(
+                "iteka_periode_inactivite_minutes",
+                String(data.periode_inactivite)
+            );
+        }
+
+    } else {
+
+        const periodeSauvegardee = Number(
+            sessionStorage.getItem(
+                "iteka_periode_inactivite_minutes"
+            )
+        );
+
+        if (Number.isInteger(periodeSauvegardee) &&
+            periodeSauvegardee >= 1) {
+
+            DELAI_INACTIVITE =
+                periodeSauvegardee * 60 * 1000;
+        }
+    }
+
+    demarrerSurveillanceInactivite();
+}
 
 function reinitialiserMinuterieInactivite() {
 
@@ -34,11 +76,57 @@ function reinitialiserMinuterieInactivite() {
 
         sessionStorage.removeItem("iteka_derniere_activite");
 
-        alert("Votre session a expiré après 5 minutes d'inactivité.");
+        alert(
+            "Votre session a expiré après une période d'inactivité."
+        );
 
         window.location.href = "index.html";
 
     }, DELAI_INACTIVITE);
+}
+
+function demarrerSurveillanceInactivite() {
+
+    const derniereActivite = Number(
+        sessionStorage.getItem("iteka_derniere_activite")
+    );
+
+    if (
+        derniereActivite &&
+        Date.now() - derniereActivite >= DELAI_INACTIVITE
+    ) {
+
+        supabaseClient.auth.signOut().then(function() {
+
+            sessionStorage.removeItem("iteka_derniere_activite");
+
+            window.location.href = "index.html";
+
+        });
+
+        return;
+    }
+
+    reinitialiserMinuterieInactivite();
+
+    [
+        "mousemove",
+        "mousedown",
+        "keydown",
+        "scroll",
+        "touchstart",
+        "click"
+    ].forEach(function(evenement) {
+
+        window.addEventListener(
+            evenement,
+            reinitialiserMinuterieInactivite
+        );
+
+    });
+}
+
+chargerDelaiInactivite();
 }
 // ==========================================
 // TENUE DE COMPTE - CHARGER HISTORIQUE ADMIN

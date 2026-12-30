@@ -128,7 +128,7 @@ function demarrerSurveillanceInactivite() {
 }
 
 chargerDelaiInactivite();
-}
+
 let agentConnecte = null;
 async function verifierAgent() {
 

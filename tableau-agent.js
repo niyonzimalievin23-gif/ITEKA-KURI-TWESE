@@ -1785,9 +1785,22 @@ async function synchroniserOperationsEnAttente() {
                 );
 
           if (error) {
-    console.error("ERREUR RPC COMPLETE :", error);
-    alert("Erreur Supabase : " + error.message);
-    break;
+    console.error("ERREUR RPC COMPLETE :", {
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+    code: error.code
+});
+
+alert(
+    "Erreur Supabase : " +
+    "\nMessage : " + (error.message || "") +
+    "\nDetails : " + (error.details || "") +
+    "\nHint : " + (error.hint || "") +
+    "\nCode : " + (error.code || "")
+);
+
+break;
 }
             if (!resultat || !resultat.success) {
                 console.error("Opération non confirmée.");
